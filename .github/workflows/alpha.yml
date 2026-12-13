@@ -221,8 +221,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release list --repo "${{ github.repository }}" \
-            --json tagName,isPrerelease \
-            --jq '[.[] | select(.isPrerelease and (.tagName | startswith("alpha-")))] | sort_by(.tagName) | reverse | .[30:] | .[].tagName' \
+            --limit 1000 --json tagName,isPrerelease,publishedAt \
+            --jq '[.[] | select(.isPrerelease and (.tagName | startswith("alpha-")))] | sort_by(.publishedAt) | reverse | .[30:] | .[].tagName' \
           | while read -r tag; do
               echo "Deleting old prerelease: $tag"
               gh release delete "$tag" --repo "${{ github.repository }}" --yes --cleanup-tag
