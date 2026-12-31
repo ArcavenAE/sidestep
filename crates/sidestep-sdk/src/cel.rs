@@ -805,6 +805,39 @@ mod tests {
     }
 
     #[test]
+    fn a_type_time_duration_or_bytes_is_not_a_map_key_either() {
+        for (src, kind) in [
+            ("string in m", "type"),
+            ("string in record", "type"),
+            ("type(name) in m", "type"),
+            (r#"timestamp("2026-01-01T00:00:00Z") in m"#, "timestamp"),
+            (r#"duration("1h") in m"#, "duration"),
+            (r#"b"a" in m"#, "bytes"),
+        ] {
+            let shown = match eval(src) {
+                Err(e) => e.to_string(),
+                Ok(v) => panic!("`{src}` must be an error, got {v}"),
+            };
+            assert!(
+                shown.contains(&format!("{kind} cannot be a map key")),
+                "`{src}`: {shown}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_type_in_a_list_is_not_the_text_of_its_name() {
+        for src in [
+            r#"type(name) in ["string"]"#,
+            r#""string" in [string]"#,
+            r#"string in ["string"]"#,
+        ] {
+            assert!(!eval(src).unwrap(), "{src}");
+        }
+        assert!(eval("type(name) in [int, string]").unwrap());
+    }
+
+    #[test]
     fn keys_a_map_can_be_asked_for_keep_their_answers() {
         assert!(eval("name in m").unwrap());
         for src in ["1.5 in m", "n in m", "1u in m", "true in m", r#""z" in m"#] {
