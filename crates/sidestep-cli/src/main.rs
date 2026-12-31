@@ -1542,7 +1542,7 @@ fn call_op_blocking_for_verb(
 fn build_since_program(
     spec: &sidestep_sdk::KindSpec,
     since: Option<&str>,
-) -> anyhow::Result<Option<cel_interpreter::Program>> {
+) -> anyhow::Result<Option<cel::Predicate>> {
     let Some(dur) = since else {
         return Ok(None);
     };
@@ -1615,11 +1615,11 @@ fn run_filter(args: FilterArgs) -> anyhow::Result<()> {
     let program = cel::compile(predicate).map_err(|e| anyhow!("{e}"))?;
 
     if args.explain {
-        return explain_filter(predicate, &program);
+        return explain_filter(predicate, program.program());
     }
 
     let span = audit::Span::start_fresh().with_verb_phase("filter");
-    let ast_shape = predicate_ast_shape(&program);
+    let ast_shape = predicate_ast_shape(program.program());
 
     let now = chrono_now();
     let stdin = std::io::stdin();

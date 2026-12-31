@@ -60,6 +60,16 @@ fn keeps_records_matching_in_operator() {
 }
 
 #[test]
+fn a_key_a_map_cannot_hold_stops_the_filter_with_an_error() {
+    let out = run_filter(&fixture("detection"), &["--where", "null in record"]);
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(!out.status.success(), "stderr: {stderr}");
+    assert!(out.stdout.is_empty());
+    assert!(stderr.contains("null in record"), "{stderr}");
+    assert!(stderr.contains("null cannot be a map key"), "{stderr}");
+}
+
+#[test]
 fn supports_track_c_triage_predicate_verbatim() {
     // From examples/recipes/triage.sh — the canonical "critical-first" policy.
     let out = run_filter(
