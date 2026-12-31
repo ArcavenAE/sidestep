@@ -11,6 +11,7 @@ allow = [
     "BSD-2-Clause",
     "Zlib",
     "CDLA-Permissive-2.0",
+    "MIT-0",
 ]
 confidence-threshold = 0.8
 
@@ -43,6 +44,12 @@ allow = ["MPL-2.0"]
 # Transitive via the `dirs` crate (XDG path resolution). Mozilla-origin
 # helper for Option<T> ergonomics. MPL-2.0 file-level copyleft, unmodified.
 name = "option-ext"
+allow = ["MPL-2.0"]
+
+[[licenses.exceptions]]
+# Version range type used by progenitor's and typify's code generator
+# (codespace), at xtask time only. MPL-2.0 file-level copyleft, unmodified.
+name = "version-ranges"
 allow = ["MPL-2.0"]
 
 [bans]
