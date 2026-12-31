@@ -21,9 +21,11 @@
 //! `record.severity == "high"`. This matches the recipe shapes in
 //! `examples/recipes/`.
 
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 
-use cel_interpreter::{Context, Program, Value};
+use cel_interpreter::common::ast::{EntryExpr, Expr, operators};
+use cel_interpreter::parser::Expression;
+use cel_interpreter::{Context, ExecutionError, FunctionContext, Program, Value};
 use chrono::{DateTime, FixedOffset, Utc};
 use serde_json::Value as JsonValue;
 
@@ -62,12 +64,105 @@ fn with_panic_suppressed<T>(
     result
 }
 
+/// Name the `in` operator is renamed to, so [`checked_in`] sees its operands.
+const CHECKED_IN: &str = "__sidestep_in";
+
+/// cel's own `in`, run on operands that are already evaluated.
+static CEL_IN: LazyLock<Program> =
+    LazyLock::new(|| Program::compile("key in container").expect("a fixed expression"));
+
+/// A compiled `--where` predicate.
+#[derive(Debug)]
+pub struct Predicate {
+    program: Program,
+    /// The program's expression with every `in` renamed to [`CHECKED_IN`].
+    checked: Expression,
+}
+
+impl Predicate {
+    /// The program as compiled, for inspecting what it references.
+    pub fn program(&self) -> &Program {
+        &self.program
+    }
+}
+
+/// `in`, with one difference from cel 0.16: asking a map for a value that
+/// cannot be a key is an error, as it was in cel 0.15, and not `false`,
+/// which would drop the record without a word.
+fn checked_in(
+    ftx: &FunctionContext,
+    key: Value,
+    container: Value,
+) -> std::result::Result<Value, ExecutionError> {
+    let is_key = matches!(
+        key,
+        Value::Int(_) | Value::UInt(_) | Value::Bool(_) | Value::String(_) | Value::Float(_)
+    );
+    if matches!(container, Value::Map(_)) && !is_key {
+        let kind = match key {
+            Value::Null => "null",
+            Value::List(_) => "list",
+            Value::Map(_) => "map",
+            _ => "this value",
+        };
+        return Err(ExecutionError::function_error(
+            "in",
+            format!("`in` on a map: {kind} cannot be a map key"),
+        ));
+    }
+    let mut scope = ftx.ptx.new_inner_scope();
+    scope.add_variable_from_value("key", key);
+    scope.add_variable_from_value("container", container);
+    CEL_IN.execute(&scope)
+}
+
+/// Rename every `in` call, including those inside macros and nested calls.
+fn check_in_calls(e: &mut Expression) {
+    let children: Vec<&mut Expression> = match &mut e.expr {
+        Expr::Call(call) => {
+            if call.func_name == operators::IN {
+                call.func_name = CHECKED_IN.to_string();
+            }
+            let target = call.target.iter_mut().map(|t| t.as_mut());
+            target.chain(call.args.iter_mut()).collect()
+        }
+        Expr::Comprehension(c) => vec![
+            &mut c.iter_range,
+            &mut c.accu_init,
+            &mut c.loop_cond,
+            &mut c.loop_step,
+            &mut c.result,
+        ],
+        Expr::Select(select) => vec![&mut select.operand],
+        Expr::List(list) => list.elements.iter_mut().collect(),
+        Expr::Map(map) => map
+            .entries
+            .iter_mut()
+            .flat_map(|x| parts(&mut x.expr))
+            .collect(),
+        Expr::Struct(s) => s
+            .entries
+            .iter_mut()
+            .flat_map(|x| parts(&mut x.expr))
+            .collect(),
+        Expr::Ident(_) | Expr::Literal(_) | Expr::Unspecified => Vec::new(),
+    };
+    children.into_iter().for_each(check_in_calls);
+}
+
+fn parts(entry: &mut EntryExpr) -> Vec<&mut Expression> {
+    match entry {
+        EntryExpr::MapEntry(m) => vec![&mut m.key, &mut m.value],
+        EntryExpr::StructField(f) => vec![&mut f.value],
+    }
+}
+
 /// Compile a CEL predicate. Caller-friendly wrapper that maps cel
 /// parse errors into [`SidestepError::InvalidParam`] — including
 /// upstream parser panics, which are caught and surfaced as the same
 /// error shape (aae-orc-qvk9).
-pub fn compile(expression: &str) -> Result<Program> {
-    match with_panic_suppressed(|| Program::compile(expression)) {
+pub fn compile(expression: &str) -> Result<Predicate> {
+    let program = match with_panic_suppressed(|| Program::compile(expression)) {
         Ok(parsed) => parsed.map_err(|e| {
             SidestepError::InvalidParam("--where".into(), format!("CEL parse error: {e}"))
         }),
@@ -79,7 +174,10 @@ pub fn compile(expression: &str) -> Result<Program> {
                  incomplete operands, e.g. a trailing `==`)"
             ),
         )),
-    }
+    }?;
+    let mut checked = program.expression().clone();
+    check_in_calls(&mut checked);
+    Ok(Predicate { program, checked })
 }
 
 /// Build a CEL context for one record.
@@ -96,6 +194,8 @@ pub fn compile(expression: &str) -> Result<Program> {
 /// `created_at < now` and `record.created_at < now` both work.
 pub fn build_context(record: &Record, now: DateTime<Utc>) -> Result<Context<'static, 'static>> {
     let mut ctx = Context::default();
+    ctx.add_function(CHECKED_IN, checked_in)
+        .map_err(|e| SidestepError::InvalidParam("--where".into(), format!("bind `in`: {e}")))?;
 
     // Re-expose `_kind` and `_source` so predicates can reference them.
     // The names match the wire form so users write `_kind == "detection"`.
@@ -150,21 +250,21 @@ pub fn build_context(record: &Record, now: DateTime<Utc>) -> Result<Context<'sta
 /// a CEL boolean — anything else surfaces as an
 /// [`SidestepError::InvalidParam`] with the predicate text.
 pub fn evaluate(
-    program: &Program,
+    predicate: &Predicate,
     record: &Record,
     now: DateTime<Utc>,
     predicate_text: &str,
 ) -> Result<bool> {
     let ctx = build_context(record, now)?;
-    let executed = with_panic_suppressed(std::panic::AssertUnwindSafe(|| program.execute(&ctx)))
-        .map_err(|_| {
-            SidestepError::InvalidParam(
-                "--where".into(),
-                format!(
-                    "CEL runtime panic in `{predicate_text}` (upstream cel bug — aae-orc-qvk9)"
-                ),
-            )
-        })?;
+    let executed = with_panic_suppressed(std::panic::AssertUnwindSafe(|| {
+        Value::resolve(&predicate.checked, &ctx)
+    }))
+    .map_err(|_| {
+        SidestepError::InvalidParam(
+            "--where".into(),
+            format!("CEL runtime panic in `{predicate_text}` (upstream cel bug — aae-orc-qvk9)"),
+        )
+    })?;
     let value = executed.map_err(|e| {
         SidestepError::InvalidParam(
             "--where".into(),
@@ -235,7 +335,6 @@ pub fn analyze_predicate(expression: &str) -> Option<PredicateRefs> {
 /// Render a maximal `Ident`/`Select` chain as a dotted path, or `None`
 /// when the expression is not a plain field access.
 fn path_of(e: &cel_interpreter::parser::Expression) -> Option<String> {
-    use cel_interpreter::common::ast::Expr;
     match &e.expr {
         Expr::Ident(name) => Some(name.clone()),
         Expr::Select(sel) => path_of(&sel.operand).map(|p| format!("{p}.{}", sel.field)),
@@ -275,7 +374,6 @@ fn walk_expr(
     lits: &mut std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
     internals: &mut std::collections::BTreeSet<String>,
 ) {
-    use cel_interpreter::common::ast::{EntryExpr, Expr};
     match &e.expr {
         Expr::Ident(_) | Expr::Select(_) => {
             if let Some(p) = path_of(e).and_then(normalize_path) {
