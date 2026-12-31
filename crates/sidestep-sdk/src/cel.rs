@@ -674,4 +674,85 @@ mod tests {
             .unwrap();
         assert!(evaluate(&p, &r, Utc::now(), "...").unwrap());
     }
+
+    fn eval(src: &str) -> Result<bool> {
+        let r = make_record(
+            "detection",
+            json!({"nothing": null, "tags": ["a"], "name": "a", "n": 1, "m": {"a": 1}}),
+        );
+        evaluate(&compile(src)?, &r, Utc::now(), src)
+    }
+
+    #[test]
+    fn null_list_or_map_in_a_map_is_an_error_that_names_the_cause() {
+        for (src, kind) in [
+            ("nothing in m", "null"),
+            ("tags in m", "list"),
+            ("m in m", "map"),
+            ("null in m", "null"),
+            (r#"[1] in {"a": 1}"#, "list"),
+            ("!(nothing in m)", "null"),
+            ("[1].exists(i, nothing in m)", "null"),
+        ] {
+            let shown = match eval(src) {
+                Err(e) => e.to_string(),
+                Ok(v) => panic!("`{src}` must be an error, got {v}"),
+            };
+            assert!(shown.contains("`in`"), "`{src}`: {shown}");
+            assert!(
+                shown.contains(&format!("{kind} cannot be a map key")),
+                "`{src}`: {shown}"
+            );
+        }
+    }
+
+    #[test]
+    fn keys_a_map_can_be_asked_for_keep_their_answers() {
+        assert!(eval("name in m").unwrap());
+        for src in ["1.5 in m", "n in m", "1u in m", "true in m", r#""z" in m"#] {
+            assert!(!eval(src).unwrap(), "{src}");
+        }
+    }
+
+    #[test]
+    fn in_on_a_list_is_unchanged() {
+        assert!(eval("nothing in [null]").unwrap());
+        assert!(eval(r#"name in ["a", "b"]"#).unwrap());
+        assert!(!eval(r#"nothing in ["a"]"#).unwrap());
+        assert!(!eval(r#"tags in ["a"]"#).unwrap());
+        assert!(eval("type(name) in [string]").unwrap());
+    }
+
+    #[test]
+    fn a_null_field_leaves_other_filters_working() {
+        assert!(!eval(r#"nothing == "a""#).unwrap());
+        assert!(eval("nothing == null").unwrap());
+        assert!(eval("has(record.nothing)").unwrap());
+        // `||` and `&&` still absorb an error when the other side decides.
+        assert!(eval("nothing in m || true").unwrap());
+        assert!(!eval("false && nothing in m").unwrap());
+        assert!(!eval("has(record.absent) && record.absent in m").unwrap());
+    }
+
+    #[test]
+    fn nan_is_neither_less_nor_greater() {
+        for op in ["<", "<=", ">", ">="] {
+            let src = format!(r#"double("NaN") {op} 1.0"#);
+            assert!(!eval(&src).unwrap(), "{src}");
+        }
+    }
+
+    #[test]
+    fn subtracting_far_apart_timestamps_succeeds() {
+        let src = r#"timestamp("9999-12-31T00:00:00Z") - timestamp("0001-01-01T00:00:00Z") > duration("1h")"#;
+        assert!(eval(src).unwrap());
+    }
+
+    #[test]
+    fn a_very_long_operator_chain_is_a_parse_error() {
+        let src = format!("n{} > 0", " + 1".repeat(120));
+        let shown = compile(&src).expect_err("too deep").to_string();
+        assert!(shown.contains("CEL parse error"), "{shown}");
+        assert!(shown.contains("Recursion limit"), "{shown}");
+    }
 }
