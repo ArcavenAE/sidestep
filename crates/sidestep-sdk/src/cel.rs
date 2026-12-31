@@ -21,9 +21,11 @@
 //! `record.severity == "high"`. This matches the recipe shapes in
 //! `examples/recipes/`.
 
-use std::sync::{Arc, LazyLock};
+use std::sync::Arc;
 
 use cel_interpreter::common::ast::{EntryExpr, Expr, operators};
+use cel_interpreter::common::types::Kind;
+use cel_interpreter::common::value::Val;
 use cel_interpreter::parser::Expression;
 use cel_interpreter::{Context, ExecutionError, FunctionContext, Program, Value};
 use chrono::{DateTime, FixedOffset, Utc};
@@ -67,10 +69,6 @@ fn with_panic_suppressed<T>(
 /// Name the `in` operator is renamed to, so [`checked_in`] sees its operands.
 const CHECKED_IN: &str = "__sidestep_in";
 
-/// cel's own `in`, run on operands that are already evaluated.
-static CEL_IN: LazyLock<Program> =
-    LazyLock::new(|| Program::compile("key in container").expect("a fixed expression"));
-
 /// A compiled `--where` predicate.
 #[derive(Debug)]
 pub struct Predicate {
@@ -89,20 +87,27 @@ impl Predicate {
 /// `in`, with one difference from cel 0.16: asking a map for a value that
 /// cannot be a key is an error, as it was in cel 0.15, and not `false`,
 /// which would drop the record without a word.
-fn checked_in(
-    ftx: &FunctionContext,
-    key: Value,
-    container: Value,
-) -> std::result::Result<Value, ExecutionError> {
+///
+/// It reads [`FunctionContext::args`] as cel evaluated them: turning a
+/// type into a [`Value`] makes it the string of its name.
+fn checked_in(ftx: &FunctionContext) -> std::result::Result<Value, ExecutionError> {
+    let [key, container] = ftx.args.as_slice() else {
+        return Err(ExecutionError::function_error("in", "takes two operands"));
+    };
+    let kind = key.get_type().kind();
     let is_key = matches!(
-        key,
-        Value::Int(_) | Value::UInt(_) | Value::Bool(_) | Value::String(_) | Value::Float(_)
+        kind,
+        Kind::Int | Kind::UInt | Kind::Boolean | Kind::String | Kind::Double
     );
-    if matches!(container, Value::Map(_)) && !is_key {
-        let kind = match key {
-            Value::Null => "null",
-            Value::List(_) => "list",
-            Value::Map(_) => "map",
+    if container.get_type().kind() == Kind::Map && !is_key {
+        let kind = match kind {
+            Kind::NullType => "null",
+            Kind::List => "list",
+            Kind::Map => "map",
+            Kind::Type => "type",
+            Kind::Timestamp => "timestamp",
+            Kind::Duration => "duration",
+            Kind::Bytes => "bytes",
             _ => "this value",
         };
         return Err(ExecutionError::function_error(
@@ -110,10 +115,16 @@ fn checked_in(
             format!("`in` on a map: {kind} cannot be a map key"),
         ));
     }
-    let mut scope = ftx.ptx.new_inner_scope();
-    scope.add_variable_from_value("key", key);
-    scope.add_variable_from_value("container", container);
-    CEL_IN.execute(&scope)
+    // The same call cel's own `in` makes.
+    let types = || {
+        let name = |v: &dyn Val| v.get_type().name().to_string();
+        ExecutionError::no_such_overload("@in", vec![name(key.as_ref()), name(container.as_ref())])
+    };
+    let found = container
+        .as_container()
+        .ok_or_else(types)?
+        .contains(key.as_ref())?;
+    Ok(Value::Bool(found))
 }
 
 /// Rename every `in` call, including those inside macros and nested calls.
