@@ -135,10 +135,10 @@ fn regen() -> Result<()> {
     }
 
     eprintln!("xtask: generating client");
-    let mut generator = progenitor::Generator::default();
-    let tokens = generator
-        .generate_tokens(&spec)
-        .map_err(|e| anyhow::anyhow!("progenitor generate_tokens: {e}"))?;
+    let tokens = progenitor::Generator::build(&progenitor::GenerationSettings::default(), &spec)
+        .map_err(|e| anyhow::anyhow!("progenitor build: {e}"))?
+        .generate_sdk()
+        .into_stream();
     let ast = syn::parse2(tokens).context("parse generated tokens as syn AST")?;
     let body = prettyplease::unparse(&ast);
 

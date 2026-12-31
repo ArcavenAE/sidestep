@@ -5,7 +5,12 @@
 #[allow(unused_imports)]
 pub use progenitor_client::{ByteStream, ClientInfo, Error, ResponseValue};
 #[allow(unused_imports)]
-use progenitor_client::{ClientHooks, OperationInfo, RequestBuilderExt, encode_path};
+use progenitor_client::{ClientHooks, OperationInfo, QueryParam, RequestBuilderExt, encode_path};
+/// Items consumers will typically use such as the Client.
+pub mod prelude {
+    #[allow(unused_imports)]
+    pub use super::Client;
+}
 /// Types used as operation parameters and responses.
 #[allow(clippy::all)]
 pub mod types {
@@ -148,10 +153,7 @@ pub mod types {
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub format: ::std::option::Option<ActionsExportResultMetadataFormat>,
         ///Caveats to read before trusting the counts: risky_definition (risky means a security score between 0 and 6 inclusive; unscored actions are not counted as risky), orgs_truncated, failed_orgs (organizations that could not be read), repos, date_range, scope (tenant exports restricted to an instance, enterprise or organization list), filters (the search, label, maintained-only and repository filters the rows were narrowed by), as_of_date (governance metrics exports: the day the summary figures are for, which trails the end of date_range until the daily aggregation has run for it).
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub notes: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub resource: ::std::option::Option<::std::string::String>,
@@ -750,17 +752,11 @@ pub mod types {
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
     pub struct ControlSettings {
         ///Map of actions to specific commit SHAs for pinning
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub action_commit_map:
             ::std::collections::HashMap<::std::string::String, ::std::string::String>,
         ///Map of actions to replace with secure alternatives
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub actions_to_replace:
             ::std::collections::HashMap<::std::string::String, ::std::string::String>,
         ///Workflows to add
@@ -773,10 +769,7 @@ pub mod types {
         pub apply_issue_pr_config_for_all_repos_filter:
             ::std::option::Option<ApplyIssuePrConfigForAllReposFilter>,
         ///Map of custom action replacement mappings
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub custom_actions_to_replace:
             ::std::collections::HashMap<::std::string::String, ::std::string::String>,
         ///Extra shell-glob patterns, matched case-insensitively against a file name only (not its path), naming files the Docker base image pinning control should pin in addition to files named exactly Dockerfile. The built-in rule always applies, so these can only ever pin more files, never fewer.
@@ -792,10 +785,7 @@ pub mod types {
         #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
         pub exempted_images: ::std::vec::Vec<::std::string::String>,
         ///Map of runner labels to replace
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub labels_to_replace:
             ::std::collections::HashMap<::std::string::String, ::std::string::String>,
         ///Package ecosystem configuration for Dependabot
@@ -805,27 +795,18 @@ pub mod types {
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub pin_to_immutable: ::std::option::Option<bool>,
         ///Map of pre-commit hooks to enable/disable
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub update_precommit_file: ::std::collections::HashMap<::std::string::String, bool>,
     }
     ///Control settings for policy-driven PRs
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
     pub struct ControlSettingsRequest {
         ///Map of actions to specific commit SHAs
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub action_commit_map:
             ::std::collections::HashMap<::std::string::String, ::std::string::String>,
         ///Map of actions to replace with secure alternatives
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub actions_to_replace:
             ::std::collections::HashMap<::std::string::String, ::std::string::String>,
         ///Workflows to add
@@ -838,10 +819,7 @@ pub mod types {
         pub apply_issue_pr_config_for_all_repos_filter:
             ::std::option::Option<ApplyIssuePrConfigForAllReposFilter>,
         ///Map of custom action replacement mappings
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub custom_actions_to_replace:
             ::std::collections::HashMap<::std::string::String, ::std::string::String>,
         ///Extra shell-glob patterns, matched case-insensitively against a file name only (not its path), naming files the Docker base image pinning control should pin in addition to files named exactly Dockerfile. The built-in rule always applies, so these can only ever pin more files, never fewer.
@@ -854,10 +832,7 @@ pub mod types {
         #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
         pub exempted_images: ::std::vec::Vec<::std::string::String>,
         ///Map of runner labels to replace
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub labels_to_replace:
             ::std::collections::HashMap<::std::string::String, ::std::string::String>,
         ///Package ecosystem configuration for Dependabot
@@ -867,10 +842,7 @@ pub mod types {
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub pin_to_immutable: ::std::option::Option<bool>,
         ///Pre-commit file hooks to update
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub update_precommit_file: ::std::collections::HashMap<::std::string::String, bool>,
     }
     ///Per-control summary row for an organization, decorated with the control's catalog entry
@@ -1936,10 +1908,7 @@ pub mod types {
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub agent: ::std::option::Option<DevMdmAgentPluginSummaryAgent>,
         ///Distinct components by kind (skill, command, mcp, agent, hook, lsp, app, rule)
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub component_counts: ::std::collections::HashMap<::std::string::String, i64>,
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub description: ::std::option::Option<::std::string::String>,
@@ -5840,18 +5809,6 @@ pub mod types {
             Ok(Self(value.parse()?))
         }
     }
-    impl ::std::convert::TryFrom<&str> for DevMdmDeviceInventoryCollectedAt {
-        type Error = <i64 as ::std::str::FromStr>::Err;
-        fn try_from(value: &str) -> ::std::result::Result<Self, Self::Error> {
-            value.parse()
-        }
-    }
-    impl ::std::convert::TryFrom<String> for DevMdmDeviceInventoryCollectedAt {
-        type Error = <i64 as ::std::str::FromStr>::Err;
-        fn try_from(value: String) -> ::std::result::Result<Self, Self::Error> {
-            value.parse()
-        }
-    }
     ///Outcome of the latest inventory collection for this ecosystem. Empty when the agent has never reported it, so a zero package count alone does not mean a completed empty scan.
     #[derive(
         ::serde::Deserialize,
@@ -9475,39 +9432,21 @@ pub mod types {
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
     pub struct DevMdmPackageConfigFacets {
         ///Rows per cooldown_status (has, none, upgrade). Rows with not_applicable are not counted. Empty outside the javascript ecosystem.
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub cooldown: ::std::collections::HashMap<::std::string::String, i64>,
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub ecosystems: ::std::collections::HashMap<::std::string::String, i64>,
         ///Rows with any finding (has), with none (none), and per lowercase severity. Empty outside the go, rust, php, dotnet and ruby ecosystems.
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub findings: ::std::collections::HashMap<::std::string::String, i64>,
         ///Rows per observed proxy, with not_observed for rows without a readable proxy. Empty outside the go, rust, php, dotnet and ruby ecosystems.
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub proxies: ::std::collections::HashMap<::std::string::String, i64>,
         ///Rows per registry_url, or per observed registry for rust, observed repository for php, observed feed for dotnet and observed gem source for ruby. Root URLs are keyed with a trailing slash, so one registry never appears twice. Empty for the go ecosystem.
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub registries: ::std::collections::HashMap<::std::string::String, i64>,
         ///Rows per audit_type.
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub tools: ::std::collections::HashMap<::std::string::String, i64>,
     }
     ///`DevMdmPackageConfigGoSummary`
@@ -13463,6 +13402,15 @@ pub mod types {
             value.0
         }
     }
+    impl ::std::str::FromStr for DevicePolicyRequestSpecVersion {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value
+                .parse::<i64>()
+                .map_err(|e| ::std::string::ToString::to_string(&e).into())
+                .and_then(Self::try_from)
+        }
+    }
     impl ::std::convert::TryFrom<i64> for DevicePolicyRequestSpecVersion {
         type Error = self::error::ConversionError;
         fn try_from(value: i64) -> ::std::result::Result<Self, self::error::ConversionError> {
@@ -13574,10 +13522,7 @@ pub mod types {
         #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
         pub rules: ::std::vec::Vec<DevicePolicyRule>,
         ///package_config with the npm target only. Optional user-level .npmrc settings written into the managed block after the StepSecurity registry lines, sorted by key. Keys and values are strings; keys are trimmed and may not contain whitespace, control characters, or = # ; ' " [ ], and array ([]) syntax is rejected. Credential keys (_authToken, _auth, _password, username, tokenHelper, cert, key) are reserved, as is the bare registry key while the StepSecurity registry is selected. Scoped registries use @scope:registry with a canonical https URL (no credentials, query, or fragment). A URL-scoped //host/path/:_authToken must pair with a registry declared in the same settings object and hold exactly one ${ENV_NAME} reference; literal tokens are rejected and the variable is never provisioned or expanded by StepSecurity. At most 50 entries, and the rendered managed block (registry, token, and settings lines) must not exceed 4096 bytes. npm policies with settings raise the agent-version floor to 1.17.0. Rejected for other targets.
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub settings: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     }
     ///`DevicePolicySpecClientsItem`
@@ -14200,10 +14145,7 @@ pub mod types {
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub pat_policy: ::std::option::Option<PatGovernancePolicy>,
         ///Violating token count per violation type
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub pats_policy_violation_breakdown:
             ::std::collections::HashMap<::std::string::String, i64>,
         ///Active tokens currently violating the PAT governance policy
@@ -14538,10 +14480,7 @@ pub mod types {
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub owner_status:
             ::std::option::Option<GetAppsForOrganizationResponseFineGrainedPatsItemOwnerStatus>,
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub permissions: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
         ///Computed at read time from the current PAT governance policy
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -14866,10 +14805,7 @@ pub mod types {
         pub installed_by: ::std::option::Option<::std::string::String>,
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub is_suspended: ::std::option::Option<bool>,
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub permissions: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
         #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
         pub repositories: ::std::vec::Vec<::std::string::String>,
@@ -16035,26 +15971,14 @@ pub mod types {
     ///Filter-pill counts over the full unfiltered tenant index, not recomputed under the active filters; present only on the warm/index path
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
     pub struct GetCustomerDeveloperMdmAgentSkillsResponseFacets {
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub agent: ::std::collections::HashMap<::std::string::String, i64>,
         ///Keys `true` and `false`
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub has_plugin: ::std::collections::HashMap<::std::string::String, i64>,
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub managed_by: ::std::collections::HashMap<::std::string::String, i64>,
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub source_type: ::std::collections::HashMap<::std::string::String, i64>,
     }
     ///`GetCustomerDeveloperMdmAgentSkillsSkillKeyResponse`
@@ -16346,10 +16270,7 @@ pub mod types {
         ///Unix seconds when the fleet record last changed.
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub updated_at: ::std::option::Option<i64>,
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub versions: ::std::collections::HashMap<
             ::std::string::String,
             GetCustomerDeveloperMdmBrewPackagesPackageNameResponseVersionsValue,
@@ -16422,10 +16343,7 @@ pub mod types {
         #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
         pub device_ids: ::std::vec::Vec<::std::string::String>,
         ///Install path keyed by device ID, when reported.
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub device_install_paths:
             ::std::collections::HashMap<::std::string::String, ::std::string::String>,
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -17293,25 +17211,13 @@ pub mod types {
     ///Filter-pill counts over the full unfiltered tenant index
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
     pub struct GetCustomerDeveloperMdmBrowserExtensionsResponseFacets {
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub browser: ::std::collections::HashMap<::std::string::String, i64>,
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub capability: ::std::collections::HashMap<::std::string::String, i64>,
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub engine: ::std::collections::HashMap<::std::string::String, i64>,
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub store: ::std::collections::HashMap<::std::string::String, i64>,
     }
     ///State of the materialized index; building means results may be incomplete
@@ -21580,32 +21486,17 @@ pub mod types {
         ///Devices returned on this page.
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub count: ::std::option::Option<i64>,
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub counts_by_agent_version: ::std::collections::HashMap<::std::string::String, i64>,
         ///Unfiltered chip counts. Omitted when slim=true.
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub counts_by_platform: ::std::collections::HashMap<::std::string::String, i64>,
         ///Devices with at least one item per has_resource value. go_modules, cargo_packages, composer_packages, nuget_packages and ruby_packages count devices whose inventory count is nonzero.
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub counts_by_resource_presence: ::std::collections::HashMap<::std::string::String, i64>,
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub counts_by_status: ::std::collections::HashMap<::std::string::String, i64>,
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub counts_by_user_identity: ::std::collections::HashMap<::std::string::String, i64>,
         ///Full device records, or the slim projection when slim=true.
         #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
@@ -21622,10 +21513,7 @@ pub mod types {
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub page_size: ::std::option::Option<i64>,
         ///Only when presence was requested without slim, so the full device records keep their existing shape. Keyed by device_id, each value a map of label to boolean.
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub presence_by_device: ::std::collections::HashMap<
             ::std::string::String,
             ::std::collections::HashMap<::std::string::String, bool>,
@@ -21636,10 +21524,7 @@ pub mod types {
         inventory records, which can include devices that no longer appear in
         the device list.
         */
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub presence_totals: ::std::collections::HashMap<::std::string::String, i64>,
         ///Echoed when the slim projection was served.
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -21707,10 +21592,7 @@ pub mod types {
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub platform: ::std::option::Option<::std::string::String>,
         ///Only when slim=true and presence was requested. One boolean per requested column, keyed by label.
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub presence: ::std::collections::HashMap<::std::string::String, bool>,
         ///Distinct Ruby gem names with unremoved evidence, stale evidence included.
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -22546,10 +22428,7 @@ pub mod types {
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub updated_at: ::std::option::Option<i64>,
         ///Per-version breakdown, keyed by version string
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub versions: ::std::collections::HashMap<
             ::std::string::String,
             GetCustomerDeveloperMdmIdeExtensionsIdeTypeExtensionIdResponseVersionsValue,
@@ -22771,10 +22650,7 @@ pub mod types {
         #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
         pub device_ids: ::std::vec::Vec<::std::string::String>,
         ///Map of device_id to the extension's on-disk install path
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub device_install_paths:
             ::std::collections::HashMap<::std::string::String, ::std::string::String>,
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
@@ -24586,23 +24462,23 @@ pub mod types {
     impl ::std::str::FromStr for GetCustomerDeveloperMdmRubyPackagesDetailsPackageName {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 256usize {
-                return Err("longer than 256 characters".into());
-            }
-            static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
-                ::std::sync::LazyLock::new(|| {
-                    ::regress::Regex::new("^[A-Za-z0-9][A-Za-z0-9._-]*$").unwrap()
-                });
-            if PATTERN.find(value).is_none() {
-                return Err("doesn't match pattern \"^[A-Za-z0-9][A-Za-z0-9._-]*$\"".into());
-            }
-            Ok(Self(value.to_string()))
+            ::std::convert::TryFrom::try_from(value)
         }
     }
     impl ::std::convert::TryFrom<&str> for GetCustomerDeveloperMdmRubyPackagesDetailsPackageName {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            if value.chars().count() > 256usize {
+                return Err("longer than 256 characters".into());
+            }
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
+                ::std::sync::LazyLock::new(|| {
+                    ::regress::Regex::with_flags("^[A-Za-z0-9][A-Za-z0-9._-]*$", "u").unwrap()
+                });
+            if PATTERN.find(value).is_none() {
+                return Err("doesn't match pattern \"^[A-Za-z0-9][A-Za-z0-9._-]*$\"".into());
+            }
+            Ok(Self(value.to_string()))
         }
     }
     impl ::std::convert::TryFrom<::std::string::String>
@@ -24612,7 +24488,7 @@ pub mod types {
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
     impl<'de> ::serde::Deserialize<'de> for GetCustomerDeveloperMdmRubyPackagesDetailsPackageName {
@@ -24620,8 +24496,7 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
@@ -24980,10 +24855,7 @@ pub mod types {
         pub total_installs: ::std::option::Option<i64>,
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub updated_at: ::std::option::Option<i64>,
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub versions: ::std::collections::HashMap<
             ::std::string::String,
             GetCustomerDeveloperMdmSystemPackagesPackageNameResponseVersionsValue,
@@ -26241,10 +26113,7 @@ pub mod types {
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub enable_required_checks_for_all_new_repos: ::std::option::Option<bool>,
         ///Per-repository check settings, keyed by repository name
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub repos: ::std::collections::HashMap<
             ::std::string::String,
             GetGithubChecksConfigResponseReposValue,
@@ -26916,18 +26785,12 @@ pub mod types {
         WithScoresScoresTrue {
             /**Maps each third-party action to the StepSecurity maintained action that replaces it.
              */
-            #[serde(
-                default,
-                skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-            )]
+            #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
             replaceable_actions:
                 ::std::collections::HashMap<::std::string::String, ::std::string::String>,
             /**Maps a third-party action from replaceable_actions to its security score, on a 0 to 10 scale. An action that has never been scored is absent from this map rather than reported as 0.
              */
-            #[serde(
-                default,
-                skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-            )]
+            #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
             third_party_action_scores: ::std::collections::HashMap<::std::string::String, f64>,
         },
     }
@@ -29308,10 +29171,7 @@ pub mod types {
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub credential_id: ::std::option::Option<i64>,
         ///Extra attributes worth showing, such as permission or visibility changes.
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub details: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub head_branch: ::std::option::Option<::std::string::String>,
@@ -31123,16 +30983,16 @@ pub mod types {
     impl ::std::str::FromStr for ListMaliciousFileScanRulesForTenantSearch {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 100usize {
-                return Err("longer than 100 characters".into());
-            }
-            Ok(Self(value.to_string()))
+            ::std::convert::TryFrom::try_from(value)
         }
     }
     impl ::std::convert::TryFrom<&str> for ListMaliciousFileScanRulesForTenantSearch {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            if value.chars().count() > 100usize {
+                return Err("longer than 100 characters".into());
+            }
+            Ok(Self(value.to_string()))
         }
     }
     impl ::std::convert::TryFrom<::std::string::String> for ListMaliciousFileScanRulesForTenantSearch {
@@ -31140,7 +31000,7 @@ pub mod types {
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
     impl<'de> ::serde::Deserialize<'de> for ListMaliciousFileScanRulesForTenantSearch {
@@ -31148,8 +31008,7 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
@@ -31234,16 +31093,16 @@ pub mod types {
     impl ::std::str::FromStr for ListMaliciousFileScanRulesSearch {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 100usize {
-                return Err("longer than 100 characters".into());
-            }
-            Ok(Self(value.to_string()))
+            ::std::convert::TryFrom::try_from(value)
         }
     }
     impl ::std::convert::TryFrom<&str> for ListMaliciousFileScanRulesSearch {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            if value.chars().count() > 100usize {
+                return Err("longer than 100 characters".into());
+            }
+            Ok(Self(value.to_string()))
         }
     }
     impl ::std::convert::TryFrom<::std::string::String> for ListMaliciousFileScanRulesSearch {
@@ -31251,7 +31110,7 @@ pub mod types {
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
     impl<'de> ::serde::Deserialize<'de> for ListMaliciousFileScanRulesSearch {
@@ -31259,8 +31118,7 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
@@ -32518,16 +32376,16 @@ pub mod types {
     impl ::std::str::FromStr for MaliciousFileScanFindingActionRequestResolveReason {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 500usize {
-                return Err("longer than 500 characters".into());
-            }
-            Ok(Self(value.to_string()))
+            ::std::convert::TryFrom::try_from(value)
         }
     }
     impl ::std::convert::TryFrom<&str> for MaliciousFileScanFindingActionRequestResolveReason {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            if value.chars().count() > 500usize {
+                return Err("longer than 500 characters".into());
+            }
+            Ok(Self(value.to_string()))
         }
     }
     impl ::std::convert::TryFrom<::std::string::String>
@@ -32537,7 +32395,7 @@ pub mod types {
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
     impl<'de> ::serde::Deserialize<'de> for MaliciousFileScanFindingActionRequestResolveReason {
@@ -32545,8 +32403,7 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
@@ -32572,16 +32429,16 @@ pub mod types {
     impl ::std::str::FromStr for MaliciousFileScanFindingActionRequestSuppressReason {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 500usize {
-                return Err("longer than 500 characters".into());
-            }
-            Ok(Self(value.to_string()))
+            ::std::convert::TryFrom::try_from(value)
         }
     }
     impl ::std::convert::TryFrom<&str> for MaliciousFileScanFindingActionRequestSuppressReason {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            if value.chars().count() > 500usize {
+                return Err("longer than 500 characters".into());
+            }
+            Ok(Self(value.to_string()))
         }
     }
     impl ::std::convert::TryFrom<::std::string::String>
@@ -32591,7 +32448,7 @@ pub mod types {
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
     impl<'de> ::serde::Deserialize<'de> for MaliciousFileScanFindingActionRequestSuppressReason {
@@ -32599,8 +32456,7 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
@@ -33539,16 +33395,16 @@ pub mod types {
     impl ::std::str::FromStr for NotificationChannelName {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 64usize {
-                return Err("longer than 64 characters".into());
-            }
-            Ok(Self(value.to_string()))
+            ::std::convert::TryFrom::try_from(value)
         }
     }
     impl ::std::convert::TryFrom<&str> for NotificationChannelName {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            if value.chars().count() > 64usize {
+                return Err("longer than 64 characters".into());
+            }
+            Ok(Self(value.to_string()))
         }
     }
     impl ::std::convert::TryFrom<::std::string::String> for NotificationChannelName {
@@ -33556,7 +33412,7 @@ pub mod types {
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
     impl<'de> ::serde::Deserialize<'de> for NotificationChannelName {
@@ -33564,8 +33420,7 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
@@ -34241,16 +34096,16 @@ pub mod types {
     impl ::std::str::FromStr for NugetSettingsBlockMessageTemplate {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 500usize {
-                return Err("longer than 500 characters".into());
-            }
-            Ok(Self(value.to_string()))
+            ::std::convert::TryFrom::try_from(value)
         }
     }
     impl ::std::convert::TryFrom<&str> for NugetSettingsBlockMessageTemplate {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            if value.chars().count() > 500usize {
+                return Err("longer than 500 characters".into());
+            }
+            Ok(Self(value.to_string()))
         }
     }
     impl ::std::convert::TryFrom<::std::string::String> for NugetSettingsBlockMessageTemplate {
@@ -34258,7 +34113,7 @@ pub mod types {
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
     impl<'de> ::serde::Deserialize<'de> for NugetSettingsBlockMessageTemplate {
@@ -34266,8 +34121,7 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
@@ -34769,16 +34623,16 @@ pub mod types {
     impl ::std::str::FromStr for PatApprovalRecordReason {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 500usize {
-                return Err("longer than 500 characters".into());
-            }
-            Ok(Self(value.to_string()))
+            ::std::convert::TryFrom::try_from(value)
         }
     }
     impl ::std::convert::TryFrom<&str> for PatApprovalRecordReason {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            if value.chars().count() > 500usize {
+                return Err("longer than 500 characters".into());
+            }
+            Ok(Self(value.to_string()))
         }
     }
     impl ::std::convert::TryFrom<::std::string::String> for PatApprovalRecordReason {
@@ -34786,7 +34640,7 @@ pub mod types {
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
     impl<'de> ::serde::Deserialize<'de> for PatApprovalRecordReason {
@@ -34794,8 +34648,7 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
@@ -34940,10 +34793,7 @@ pub mod types {
         #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
         pub expiry_reminder_days: ::std::vec::Vec<i64>,
         ///Per-class, per-band reminder EMAIL content overrides: token class (classic or fine_grained) to band day (string) to {subject, body}. Bands without a template use the built-in digest. Subject and body support {{owner}}, {{token_name}}, {{organization}}, {{days_left}}, {{expires_at}} and {{manage_url}}.
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub expiry_reminder_templates: ::std::collections::HashMap<
             ::std::string::String,
             ::std::collections::HashMap<
@@ -36812,10 +36662,7 @@ pub mod types {
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
     pub struct PostCustomerDeveloperMdmDevicesExportResponseMetadata {
         ///Rows in THIS file that have each presence item. Compare against this rather than a tenant-wide count.
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub column_totals: ::std::collections::HashMap<::std::string::String, i64>,
         ///Column order, identity columns first, then one per requested presence item.
         #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
@@ -36827,10 +36674,7 @@ pub mod types {
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub format: ::std::option::Option<::std::string::String>,
         ///Present only for columns whose count here is below the tenant-wide count, explaining why. Absent when the numbers agree.
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub notes: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub resource: ::std::option::Option<::std::string::String>,
@@ -37288,16 +37132,16 @@ pub mod types {
     impl ::std::str::FromStr for PostCustomerDeveloperMdmNpmPackagesSearchBodyNextToken {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 4096usize {
-                return Err("longer than 4096 characters".into());
-            }
-            Ok(Self(value.to_string()))
+            ::std::convert::TryFrom::try_from(value)
         }
     }
     impl ::std::convert::TryFrom<&str> for PostCustomerDeveloperMdmNpmPackagesSearchBodyNextToken {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            if value.chars().count() > 4096usize {
+                return Err("longer than 4096 characters".into());
+            }
+            Ok(Self(value.to_string()))
         }
     }
     impl ::std::convert::TryFrom<::std::string::String>
@@ -37307,7 +37151,7 @@ pub mod types {
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
     impl<'de> ::serde::Deserialize<'de> for PostCustomerDeveloperMdmNpmPackagesSearchBodyNextToken {
@@ -37315,8 +37159,7 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
@@ -37755,16 +37598,16 @@ pub mod types {
     impl ::std::str::FromStr for PostCustomerDeveloperMdmPythonPackagesSearchBodyNextToken {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 4096usize {
-                return Err("longer than 4096 characters".into());
-            }
-            Ok(Self(value.to_string()))
+            ::std::convert::TryFrom::try_from(value)
         }
     }
     impl ::std::convert::TryFrom<&str> for PostCustomerDeveloperMdmPythonPackagesSearchBodyNextToken {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            if value.chars().count() > 4096usize {
+                return Err("longer than 4096 characters".into());
+            }
+            Ok(Self(value.to_string()))
         }
     }
     impl ::std::convert::TryFrom<::std::string::String>
@@ -37774,7 +37617,7 @@ pub mod types {
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
     impl<'de> ::serde::Deserialize<'de> for PostCustomerDeveloperMdmPythonPackagesSearchBodyNextToken {
@@ -37782,8 +37625,7 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
@@ -38621,10 +38463,7 @@ pub mod types {
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub score: ::std::option::Option<PostGithubActionsActionDetailsResponseScore>,
         ///Map of git tags to their SHA and validity
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub tags: ::std::collections::HashMap<
             ::std::string::String,
             PostGithubActionsActionDetailsResponseTagsValue,
@@ -39412,10 +39251,7 @@ pub mod types {
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub cancelled: ::std::option::Option<bool>,
         ///Optional map of endpoint (host:port) to approval comment. Only applicable when `approved` is `true`, anomalous endpoints were detected, and the baseline check has failed.
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub endpoint_approval_comment:
             ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     }
@@ -39835,16 +39671,16 @@ pub mod types {
     impl ::std::str::FromStr for PutSuspiciousFileSuppressionBodyReason {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 500usize {
-                return Err("longer than 500 characters".into());
-            }
-            Ok(Self(value.to_string()))
+            ::std::convert::TryFrom::try_from(value)
         }
     }
     impl ::std::convert::TryFrom<&str> for PutSuspiciousFileSuppressionBodyReason {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            if value.chars().count() > 500usize {
+                return Err("longer than 500 characters".into());
+            }
+            Ok(Self(value.to_string()))
         }
     }
     impl ::std::convert::TryFrom<::std::string::String> for PutSuspiciousFileSuppressionBodyReason {
@@ -39852,7 +39688,7 @@ pub mod types {
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
     impl<'de> ::serde::Deserialize<'de> for PutSuspiciousFileSuppressionBodyReason {
@@ -39860,8 +39696,7 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
@@ -40739,17 +40574,11 @@ pub mod types {
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
     pub struct RunPolicyEvaluationPolicyResultsItemPolicy {
         ///Map of allowed actions and their permissions
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub allowed_actions:
             ::std::collections::HashMap<::std::string::String, ::std::string::String>,
         ///Map of disallowed runner labels
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub disallowed_runner_labels: ::std::collections::HashMap<
             ::std::string::String,
             ::serde_json::Map<::std::string::String, ::serde_json::Value>,
@@ -40973,20 +40802,14 @@ pub mod types {
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
     pub struct RunPolicyRequestPolicyConfig {
         ///Map of action reference to allow/block decision (used with enable_action_policy)
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub allowed_actions:
             ::std::collections::HashMap<::std::string::String, ::std::string::String>,
         ///Restrict secret-exfiltration detection to the bulk-dump pattern only
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub bulk_secrets_only_mode: ::std::option::Option<bool>,
         ///Set of runner labels that are not allowed (used with enable_runs_on_policy)
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub disallowed_runner_labels: ::std::collections::HashMap<
             ::std::string::String,
             ::serde_json::Map<::std::string::String, ::serde_json::Value>,
@@ -41193,16 +41016,16 @@ pub mod types {
     impl ::std::str::FromStr for SearchGhOrgMavenPackagesBodyNextToken {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 64usize {
-                return Err("longer than 64 characters".into());
-            }
-            Ok(Self(value.to_string()))
+            ::std::convert::TryFrom::try_from(value)
         }
     }
     impl ::std::convert::TryFrom<&str> for SearchGhOrgMavenPackagesBodyNextToken {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            if value.chars().count() > 64usize {
+                return Err("longer than 64 characters".into());
+            }
+            Ok(Self(value.to_string()))
         }
     }
     impl ::std::convert::TryFrom<::std::string::String> for SearchGhOrgMavenPackagesBodyNextToken {
@@ -41210,7 +41033,7 @@ pub mod types {
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
     impl<'de> ::serde::Deserialize<'de> for SearchGhOrgMavenPackagesBodyNextToken {
@@ -41218,8 +41041,7 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
@@ -41325,16 +41147,16 @@ pub mod types {
     impl ::std::str::FromStr for SearchGhOrgNpmPackagesBodyNextToken {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 64usize {
-                return Err("longer than 64 characters".into());
-            }
-            Ok(Self(value.to_string()))
+            ::std::convert::TryFrom::try_from(value)
         }
     }
     impl ::std::convert::TryFrom<&str> for SearchGhOrgNpmPackagesBodyNextToken {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            if value.chars().count() > 64usize {
+                return Err("longer than 64 characters".into());
+            }
+            Ok(Self(value.to_string()))
         }
     }
     impl ::std::convert::TryFrom<::std::string::String> for SearchGhOrgNpmPackagesBodyNextToken {
@@ -41342,7 +41164,7 @@ pub mod types {
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
     impl<'de> ::serde::Deserialize<'de> for SearchGhOrgNpmPackagesBodyNextToken {
@@ -41350,8 +41172,7 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
@@ -41460,16 +41281,16 @@ pub mod types {
     impl ::std::str::FromStr for SearchGhOrgNuGetPackagesBodyNextToken {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 64usize {
-                return Err("longer than 64 characters".into());
-            }
-            Ok(Self(value.to_string()))
+            ::std::convert::TryFrom::try_from(value)
         }
     }
     impl ::std::convert::TryFrom<&str> for SearchGhOrgNuGetPackagesBodyNextToken {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            if value.chars().count() > 64usize {
+                return Err("longer than 64 characters".into());
+            }
+            Ok(Self(value.to_string()))
         }
     }
     impl ::std::convert::TryFrom<::std::string::String> for SearchGhOrgNuGetPackagesBodyNextToken {
@@ -41477,7 +41298,7 @@ pub mod types {
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
     impl<'de> ::serde::Deserialize<'de> for SearchGhOrgNuGetPackagesBodyNextToken {
@@ -41485,8 +41306,7 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
@@ -41595,16 +41415,16 @@ pub mod types {
     impl ::std::str::FromStr for SearchGhOrgPypiPackagesBodyNextToken {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 64usize {
-                return Err("longer than 64 characters".into());
-            }
-            Ok(Self(value.to_string()))
+            ::std::convert::TryFrom::try_from(value)
         }
     }
     impl ::std::convert::TryFrom<&str> for SearchGhOrgPypiPackagesBodyNextToken {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            if value.chars().count() > 64usize {
+                return Err("longer than 64 characters".into());
+            }
+            Ok(Self(value.to_string()))
         }
     }
     impl ::std::convert::TryFrom<::std::string::String> for SearchGhOrgPypiPackagesBodyNextToken {
@@ -41612,7 +41432,7 @@ pub mod types {
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
     impl<'de> ::serde::Deserialize<'de> for SearchGhOrgPypiPackagesBodyNextToken {
@@ -41620,8 +41440,7 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
@@ -41727,16 +41546,16 @@ pub mod types {
     impl ::std::str::FromStr for SearchTenantMavenPackagesBodyNextToken {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 64usize {
-                return Err("longer than 64 characters".into());
-            }
-            Ok(Self(value.to_string()))
+            ::std::convert::TryFrom::try_from(value)
         }
     }
     impl ::std::convert::TryFrom<&str> for SearchTenantMavenPackagesBodyNextToken {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            if value.chars().count() > 64usize {
+                return Err("longer than 64 characters".into());
+            }
+            Ok(Self(value.to_string()))
         }
     }
     impl ::std::convert::TryFrom<::std::string::String> for SearchTenantMavenPackagesBodyNextToken {
@@ -41744,7 +41563,7 @@ pub mod types {
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
     impl<'de> ::serde::Deserialize<'de> for SearchTenantMavenPackagesBodyNextToken {
@@ -41752,8 +41571,7 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
@@ -41856,16 +41674,16 @@ pub mod types {
     impl ::std::str::FromStr for SearchTenantNpmPackagesBodyNextToken {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 64usize {
-                return Err("longer than 64 characters".into());
-            }
-            Ok(Self(value.to_string()))
+            ::std::convert::TryFrom::try_from(value)
         }
     }
     impl ::std::convert::TryFrom<&str> for SearchTenantNpmPackagesBodyNextToken {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            if value.chars().count() > 64usize {
+                return Err("longer than 64 characters".into());
+            }
+            Ok(Self(value.to_string()))
         }
     }
     impl ::std::convert::TryFrom<::std::string::String> for SearchTenantNpmPackagesBodyNextToken {
@@ -41873,7 +41691,7 @@ pub mod types {
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
     impl<'de> ::serde::Deserialize<'de> for SearchTenantNpmPackagesBodyNextToken {
@@ -41881,8 +41699,7 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
@@ -41988,16 +41805,16 @@ pub mod types {
     impl ::std::str::FromStr for SearchTenantNuGetPackagesBodyNextToken {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 64usize {
-                return Err("longer than 64 characters".into());
-            }
-            Ok(Self(value.to_string()))
+            ::std::convert::TryFrom::try_from(value)
         }
     }
     impl ::std::convert::TryFrom<&str> for SearchTenantNuGetPackagesBodyNextToken {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            if value.chars().count() > 64usize {
+                return Err("longer than 64 characters".into());
+            }
+            Ok(Self(value.to_string()))
         }
     }
     impl ::std::convert::TryFrom<::std::string::String> for SearchTenantNuGetPackagesBodyNextToken {
@@ -42005,7 +41822,7 @@ pub mod types {
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
     impl<'de> ::serde::Deserialize<'de> for SearchTenantNuGetPackagesBodyNextToken {
@@ -42013,8 +41830,7 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
@@ -42120,16 +41936,16 @@ pub mod types {
     impl ::std::str::FromStr for SearchTenantPypiPackagesBodyNextToken {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 64usize {
-                return Err("longer than 64 characters".into());
-            }
-            Ok(Self(value.to_string()))
+            ::std::convert::TryFrom::try_from(value)
         }
     }
     impl ::std::convert::TryFrom<&str> for SearchTenantPypiPackagesBodyNextToken {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            if value.chars().count() > 64usize {
+                return Err("longer than 64 characters".into());
+            }
+            Ok(Self(value.to_string()))
         }
     }
     impl ::std::convert::TryFrom<::std::string::String> for SearchTenantPypiPackagesBodyNextToken {
@@ -42137,7 +41953,7 @@ pub mod types {
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
     impl<'de> ::serde::Deserialize<'de> for SearchTenantPypiPackagesBodyNextToken {
@@ -42145,8 +41961,7 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
@@ -42291,16 +42106,16 @@ pub mod types {
     impl ::std::str::FromStr for SecureRegistryConfigNpmSettingsBlockMessageTemplate {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 500usize {
-                return Err("longer than 500 characters".into());
-            }
-            Ok(Self(value.to_string()))
+            ::std::convert::TryFrom::try_from(value)
         }
     }
     impl ::std::convert::TryFrom<&str> for SecureRegistryConfigNpmSettingsBlockMessageTemplate {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            if value.chars().count() > 500usize {
+                return Err("longer than 500 characters".into());
+            }
+            Ok(Self(value.to_string()))
         }
     }
     impl ::std::convert::TryFrom<::std::string::String>
@@ -42310,7 +42125,7 @@ pub mod types {
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
     impl<'de> ::serde::Deserialize<'de> for SecureRegistryConfigNpmSettingsBlockMessageTemplate {
@@ -42318,8 +42133,7 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
@@ -42345,16 +42159,16 @@ pub mod types {
     impl ::std::str::FromStr for SecureRegistryConfigNpmSettingsHiddenVersionsNoticeTemplate {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 300usize {
-                return Err("longer than 300 characters".into());
-            }
-            Ok(Self(value.to_string()))
+            ::std::convert::TryFrom::try_from(value)
         }
     }
     impl ::std::convert::TryFrom<&str> for SecureRegistryConfigNpmSettingsHiddenVersionsNoticeTemplate {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            if value.chars().count() > 300usize {
+                return Err("longer than 300 characters".into());
+            }
+            Ok(Self(value.to_string()))
         }
     }
     impl ::std::convert::TryFrom<::std::string::String>
@@ -42364,7 +42178,7 @@ pub mod types {
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
     impl<'de> ::serde::Deserialize<'de>
@@ -42374,8 +42188,7 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
@@ -42453,16 +42266,16 @@ pub mod types {
     impl ::std::str::FromStr for SecureRegistryConfigPayloadNpmSettingsBlockMessageTemplate {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 500usize {
-                return Err("longer than 500 characters".into());
-            }
-            Ok(Self(value.to_string()))
+            ::std::convert::TryFrom::try_from(value)
         }
     }
     impl ::std::convert::TryFrom<&str> for SecureRegistryConfigPayloadNpmSettingsBlockMessageTemplate {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            if value.chars().count() > 500usize {
+                return Err("longer than 500 characters".into());
+            }
+            Ok(Self(value.to_string()))
         }
     }
     impl ::std::convert::TryFrom<::std::string::String>
@@ -42472,7 +42285,7 @@ pub mod types {
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
     impl<'de> ::serde::Deserialize<'de> for SecureRegistryConfigPayloadNpmSettingsBlockMessageTemplate {
@@ -42480,8 +42293,7 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
@@ -42509,10 +42321,7 @@ pub mod types {
     impl ::std::str::FromStr for SecureRegistryConfigPayloadNpmSettingsHiddenVersionsNoticeTemplate {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 300usize {
-                return Err("longer than 300 characters".into());
-            }
-            Ok(Self(value.to_string()))
+            ::std::convert::TryFrom::try_from(value)
         }
     }
     impl ::std::convert::TryFrom<&str>
@@ -42520,7 +42329,10 @@ pub mod types {
     {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            if value.chars().count() > 300usize {
+                return Err("longer than 300 characters".into());
+            }
+            Ok(Self(value.to_string()))
         }
     }
     impl ::std::convert::TryFrom<::std::string::String>
@@ -42530,7 +42342,7 @@ pub mod types {
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
     impl<'de> ::serde::Deserialize<'de>
@@ -42540,8 +42352,7 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
@@ -44763,10 +44574,7 @@ pub mod types {
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub enable_required_checks_for_all_new_repos: ::std::option::Option<bool>,
         ///Per-repository check settings, keyed by repository name
-        #[serde(
-            default,
-            skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-        )]
+        #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
         pub repos: ::std::collections::HashMap<
             ::std::string::String,
             UpdateGithubChecksConfigBodyReposValue,
@@ -45193,16 +45001,16 @@ pub mod types {
     impl ::std::str::FromStr for UpdateSuspiciousFileActionBodyResolveReason {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 500usize {
-                return Err("longer than 500 characters".into());
-            }
-            Ok(Self(value.to_string()))
+            ::std::convert::TryFrom::try_from(value)
         }
     }
     impl ::std::convert::TryFrom<&str> for UpdateSuspiciousFileActionBodyResolveReason {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            if value.chars().count() > 500usize {
+                return Err("longer than 500 characters".into());
+            }
+            Ok(Self(value.to_string()))
         }
     }
     impl ::std::convert::TryFrom<::std::string::String>
@@ -45212,7 +45020,7 @@ pub mod types {
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
     impl<'de> ::serde::Deserialize<'de> for UpdateSuspiciousFileActionBodyResolveReason {
@@ -45220,8 +45028,7 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
@@ -45245,16 +45052,16 @@ pub mod types {
     impl ::std::str::FromStr for UpdateSuspiciousFileActionBodySuppressReason {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 500usize {
-                return Err("longer than 500 characters".into());
-            }
-            Ok(Self(value.to_string()))
+            ::std::convert::TryFrom::try_from(value)
         }
     }
     impl ::std::convert::TryFrom<&str> for UpdateSuspiciousFileActionBodySuppressReason {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            if value.chars().count() > 500usize {
+                return Err("longer than 500 characters".into());
+            }
+            Ok(Self(value.to_string()))
         }
     }
     impl ::std::convert::TryFrom<::std::string::String>
@@ -45264,7 +45071,7 @@ pub mod types {
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
     impl<'de> ::serde::Deserialize<'de> for UpdateSuspiciousFileActionBodySuppressReason {
@@ -45272,8 +45079,7 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
@@ -45514,7 +45320,10 @@ impl Client {
     /// `baseurl` is the base URL provided to the internal
     /// `reqwest::Client`, and should include a scheme and hostname,
     /// as well as port and a path stem if applicable.
-    pub fn new(baseurl: &str) -> Self {
+    ///
+    /// Returns an error if the `reqwest::Client` cannot be built,
+    /// for example when the TLS backend fails to initialize.
+    pub fn new(baseurl: &str) -> Result<Self, reqwest::Error> {
         #[cfg(not(target_arch = "wasm32"))]
         let client = {
             let dur = ::std::time::Duration::from_secs(15u64);
@@ -45524,7 +45333,7 @@ impl Client {
         };
         #[cfg(target_arch = "wasm32")]
         let client = reqwest::ClientBuilder::new();
-        Self::new_with_client(baseurl, client.build().unwrap())
+        Ok(Self::new_with_client(baseurl, client.build()?))
     }
     /// Construct a new client with an existing `reqwest::Client`,
     /// allowing more control over its configuration.
@@ -45650,16 +45459,10 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new(
-                "chunk_response",
-                &chunk_response,
-            ))
-            .query(&progenitor_client::QueryParam::new("limit", &limit))
-            .query(&progenitor_client::QueryParam::new(
-                "next_token",
-                &next_token,
-            ))
-            .query(&progenitor_client::QueryParam::new("status", &status))
+            .query(&QueryParam::new("chunk_response", &chunk_response))
+            .query(&QueryParam::new("limit", &limit))
+            .query(&QueryParam::new("next_token", &next_token))
+            .query(&QueryParam::new("status", &status))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -45855,28 +45658,16 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new(
-                "detection_type",
-                &detection_type,
-            ))
-            .query(&progenitor_client::QueryParam::new("end_time", &end_time))
-            .query(&progenitor_client::QueryParam::new(
+            .query(&QueryParam::new("detection_type", &detection_type))
+            .query(&QueryParam::new("end_time", &end_time))
+            .query(&QueryParam::new(
                 "is_harden_runner_enabled",
                 &is_harden_runner_enabled,
             ))
-            .query(&progenitor_client::QueryParam::new("limit", &limit))
-            .query(&progenitor_client::QueryParam::new(
-                "next_token",
-                &next_token,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "runner_name",
-                &runner_name,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "start_time",
-                &start_time,
-            ))
+            .query(&QueryParam::new("limit", &limit))
+            .query(&QueryParam::new("next_token", &next_token))
+            .query(&QueryParam::new("runner_name", &runner_name))
+            .query(&QueryParam::new("start_time", &start_time))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -45951,34 +45742,19 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("branch", &branch))
-            .query(&progenitor_client::QueryParam::new(
-                "detection_type",
-                &detection_type,
-            ))
-            .query(&progenitor_client::QueryParam::new("end_time", &end_time))
-            .query(&progenitor_client::QueryParam::new(
+            .query(&QueryParam::new("branch", &branch))
+            .query(&QueryParam::new("detection_type", &detection_type))
+            .query(&QueryParam::new("end_time", &end_time))
+            .query(&QueryParam::new(
                 "is_harden_runner_enabled",
                 &is_harden_runner_enabled,
             ))
-            .query(&progenitor_client::QueryParam::new("limit", &limit))
-            .query(&progenitor_client::QueryParam::new(
-                "next_token",
-                &next_token,
-            ))
-            .query(&progenitor_client::QueryParam::new("pr_number", &pr_number))
-            .query(&progenitor_client::QueryParam::new(
-                "runner_name",
-                &runner_name,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "start_time",
-                &start_time,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "workflow_name",
-                &workflow_name,
-            ))
+            .query(&QueryParam::new("limit", &limit))
+            .query(&QueryParam::new("next_token", &next_token))
+            .query(&QueryParam::new("pr_number", &pr_number))
+            .query(&QueryParam::new("runner_name", &runner_name))
+            .query(&QueryParam::new("start_time", &start_time))
+            .query(&QueryParam::new("workflow_name", &workflow_name))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -46104,11 +45880,8 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new(
-                "run_attempt",
-                &run_attempt,
-            ))
-            .query(&progenitor_client::QueryParam::new("status", &status))
+            .query(&QueryParam::new("run_attempt", &run_attempt))
+            .query(&QueryParam::new("status", &status))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -46284,16 +46057,10 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new(
-                "detection_id",
-                &detection_id,
-            ))
-            .query(&progenitor_client::QueryParam::new("limit", &limit))
-            .query(&progenitor_client::QueryParam::new(
-                "next_token",
-                &next_token,
-            ))
-            .query(&progenitor_client::QueryParam::new("status", &status))
+            .query(&QueryParam::new("detection_id", &detection_id))
+            .query(&QueryParam::new("limit", &limit))
+            .query(&QueryParam::new("next_token", &next_token))
+            .query(&QueryParam::new("status", &status))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -46402,20 +46169,11 @@ impl Client {
         let mut request = self
             .client
             .get(url)
-            .query(&progenitor_client::QueryParam::new(
-                "check_name",
-                &check_name,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "conclusion",
-                &conclusion,
-            ))
-            .query(&progenitor_client::QueryParam::new("end_time", &end_time))
-            .query(&progenitor_client::QueryParam::new("pr_number", &pr_number))
-            .query(&progenitor_client::QueryParam::new(
-                "start_time",
-                &start_time,
-            ))
+            .query(&QueryParam::new("check_name", &check_name))
+            .query(&QueryParam::new("conclusion", &conclusion))
+            .query(&QueryParam::new("end_time", &end_time))
+            .query(&QueryParam::new("pr_number", &pr_number))
+            .query(&QueryParam::new("start_time", &start_time))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -46526,20 +46284,11 @@ impl Client {
         let mut request = self
             .client
             .get(url)
-            .query(&progenitor_client::QueryParam::new(
-                "check_name",
-                &check_name,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "conclusion",
-                &conclusion,
-            ))
-            .query(&progenitor_client::QueryParam::new("end_time", &end_time))
-            .query(&progenitor_client::QueryParam::new("pr_number", &pr_number))
-            .query(&progenitor_client::QueryParam::new(
-                "start_time",
-                &start_time,
-            ))
+            .query(&QueryParam::new("check_name", &check_name))
+            .query(&QueryParam::new("conclusion", &conclusion))
+            .query(&QueryParam::new("end_time", &end_time))
+            .query(&QueryParam::new("pr_number", &pr_number))
+            .query(&QueryParam::new("start_time", &start_time))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -47282,11 +47031,8 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("limit", &limit))
-            .query(&progenitor_client::QueryParam::new(
-                "next_token",
-                &next_token,
-            ))
+            .query(&QueryParam::new("limit", &limit))
+            .query(&QueryParam::new("next_token", &next_token))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -47394,21 +47140,12 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new(
-                "destination_type",
-                &destination_type,
-            ))
-            .query(&progenitor_client::QueryParam::new("limit", &limit))
-            .query(&progenitor_client::QueryParam::new(
-                "next_token",
-                &next_token,
-            ))
-            .query(&progenitor_client::QueryParam::new("search", &search))
-            .query(&progenitor_client::QueryParam::new("status", &status))
-            .query(&progenitor_client::QueryParam::new(
-                "workflow_file",
-                &workflow_file,
-            ))
+            .query(&QueryParam::new("destination_type", &destination_type))
+            .query(&QueryParam::new("limit", &limit))
+            .query(&QueryParam::new("next_token", &next_token))
+            .query(&QueryParam::new("search", &search))
+            .query(&QueryParam::new("status", &status))
+            .query(&QueryParam::new("workflow_file", &workflow_file))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -47467,13 +47204,10 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new(
-                "destination_type",
-                &destination_type,
-            ))
-            .query(&progenitor_client::QueryParam::new("limit", &limit))
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("search", &search))
+            .query(&QueryParam::new("destination_type", &destination_type))
+            .query(&QueryParam::new("limit", &limit))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("search", &search))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -47527,9 +47261,9 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("limit", &limit))
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("search", &search))
+            .query(&QueryParam::new("limit", &limit))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("search", &search))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -47587,9 +47321,9 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("limit", &limit))
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("search", &search))
+            .query(&QueryParam::new("limit", &limit))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("search", &search))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -47641,10 +47375,10 @@ impl Client {
         let mut request = self
             .client
             .delete(url)
-            .query(&progenitor_client::QueryParam::new("endpoint", &endpoint))
-            .query(&progenitor_client::QueryParam::new("job", &job))
-            .query(&progenitor_client::QueryParam::new("repo", &repo))
-            .query(&progenitor_client::QueryParam::new("workflow", &workflow))
+            .query(&QueryParam::new("endpoint", &endpoint))
+            .query(&QueryParam::new("job", &job))
+            .query(&QueryParam::new("repo", &repo))
+            .query(&QueryParam::new("workflow", &workflow))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -48016,13 +47750,10 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("limit", &limit))
-            .query(&progenitor_client::QueryParam::new(
-                "next_token",
-                &next_token,
-            ))
-            .query(&progenitor_client::QueryParam::new("repo", &repo))
-            .query(&progenitor_client::QueryParam::new("state", &state))
+            .query(&QueryParam::new("limit", &limit))
+            .query(&QueryParam::new("next_token", &next_token))
+            .query(&QueryParam::new("repo", &repo))
+            .query(&QueryParam::new("state", &state))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -48299,12 +48030,9 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("limit", &limit))
-            .query(&progenitor_client::QueryParam::new(
-                "next_token",
-                &next_token,
-            ))
-            .query(&progenitor_client::QueryParam::new("status", &status))
+            .query(&QueryParam::new("limit", &limit))
+            .query(&QueryParam::new("next_token", &next_token))
+            .query(&QueryParam::new("status", &status))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -48492,7 +48220,7 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("type", &type_))
+            .query(&QueryParam::new("type", &type_))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -48543,11 +48271,8 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new(
-                "include_inactive",
-                &include_inactive,
-            ))
-            .query(&progenitor_client::QueryParam::new("type", &type_))
+            .query(&QueryParam::new("include_inactive", &include_inactive))
+            .query(&QueryParam::new("type", &type_))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -48596,10 +48321,7 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new(
-                "include_inactive",
-                &include_inactive,
-            ))
+            .query(&QueryParam::new("include_inactive", &include_inactive))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -48949,16 +48671,10 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new(
-                "next_token",
-                &next_token,
-            ))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new("q", &q))
-            .query(&progenitor_client::QueryParam::new(
-                "search_preset",
-                &search_preset,
-            ))
+            .query(&QueryParam::new("next_token", &next_token))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("q", &q))
+            .query(&QueryParam::new("search_preset", &search_preset))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -49331,28 +49047,16 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("ecosystem", &ecosystem))
-            .query(&progenitor_client::QueryParam::new("from", &from))
-            .query(&progenitor_client::QueryParam::new(
-                "next_token",
-                &next_token,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "package_name",
-                &package_name,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "request_type",
-                &request_type,
-            ))
-            .query(&progenitor_client::QueryParam::new("source", &source))
-            .query(&progenitor_client::QueryParam::new(
-                "source_identifier",
-                &source_identifier,
-            ))
-            .query(&progenitor_client::QueryParam::new("status", &status))
-            .query(&progenitor_client::QueryParam::new("to", &to))
-            .query(&progenitor_client::QueryParam::new("versions", &versions))
+            .query(&QueryParam::new("ecosystem", &ecosystem))
+            .query(&QueryParam::new("from", &from))
+            .query(&QueryParam::new("next_token", &next_token))
+            .query(&QueryParam::new("package_name", &package_name))
+            .query(&QueryParam::new("request_type", &request_type))
+            .query(&QueryParam::new("source", &source))
+            .query(&QueryParam::new("source_identifier", &source_identifier))
+            .query(&QueryParam::new("status", &status))
+            .query(&QueryParam::new("to", &to))
+            .query(&QueryParam::new("versions", &versions))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -49430,35 +49134,20 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("blocked", &blocked))
-            .query(&progenitor_client::QueryParam::new("cve", &cve))
-            .query(&progenitor_client::QueryParam::new("ecosystem", &ecosystem))
-            .query(&progenitor_client::QueryParam::new("license", &license))
-            .query(&progenitor_client::QueryParam::new(
-                "license_status",
-                &license_status,
-            ))
-            .query(&progenitor_client::QueryParam::new("limit", &limit))
-            .query(&progenitor_client::QueryParam::new("min_cvss", &min_cvss))
-            .query(&progenitor_client::QueryParam::new(
-                "min_severity",
-                &min_severity,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "name_prefix",
-                &name_prefix,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "next_token",
-                &next_token,
-            ))
-            .query(&progenitor_client::QueryParam::new("q", &q))
-            .query(&progenitor_client::QueryParam::new("sort", &sort))
-            .query(&progenitor_client::QueryParam::new("version", &version))
-            .query(&progenitor_client::QueryParam::new(
-                "vulnerable",
-                &vulnerable,
-            ))
+            .query(&QueryParam::new("blocked", &blocked))
+            .query(&QueryParam::new("cve", &cve))
+            .query(&QueryParam::new("ecosystem", &ecosystem))
+            .query(&QueryParam::new("license", &license))
+            .query(&QueryParam::new("license_status", &license_status))
+            .query(&QueryParam::new("limit", &limit))
+            .query(&QueryParam::new("min_cvss", &min_cvss))
+            .query(&QueryParam::new("min_severity", &min_severity))
+            .query(&QueryParam::new("name_prefix", &name_prefix))
+            .query(&QueryParam::new("next_token", &next_token))
+            .query(&QueryParam::new("q", &q))
+            .query(&QueryParam::new("sort", &sort))
+            .query(&QueryParam::new("version", &version))
+            .query(&QueryParam::new("vulnerable", &vulnerable))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -49512,8 +49201,8 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("ecosystem", &ecosystem))
-            .query(&progenitor_client::QueryParam::new("name", &name))
+            .query(&QueryParam::new("ecosystem", &ecosystem))
+            .query(&QueryParam::new("name", &name))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -49587,30 +49276,18 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("cve", &cve))
-            .query(&progenitor_client::QueryParam::new("ecosystem", &ecosystem))
-            .query(&progenitor_client::QueryParam::new("license", &license))
-            .query(&progenitor_client::QueryParam::new(
-                "license_status",
-                &license_status,
-            ))
-            .query(&progenitor_client::QueryParam::new("limit", &limit))
-            .query(&progenitor_client::QueryParam::new("min_cvss", &min_cvss))
-            .query(&progenitor_client::QueryParam::new(
-                "min_severity",
-                &min_severity,
-            ))
-            .query(&progenitor_client::QueryParam::new("name", &name))
-            .query(&progenitor_client::QueryParam::new(
-                "next_token",
-                &next_token,
-            ))
-            .query(&progenitor_client::QueryParam::new("q", &q))
-            .query(&progenitor_client::QueryParam::new("sort", &sort))
-            .query(&progenitor_client::QueryParam::new(
-                "vulnerable",
-                &vulnerable,
-            ))
+            .query(&QueryParam::new("cve", &cve))
+            .query(&QueryParam::new("ecosystem", &ecosystem))
+            .query(&QueryParam::new("license", &license))
+            .query(&QueryParam::new("license_status", &license_status))
+            .query(&QueryParam::new("limit", &limit))
+            .query(&QueryParam::new("min_cvss", &min_cvss))
+            .query(&QueryParam::new("min_severity", &min_severity))
+            .query(&QueryParam::new("name", &name))
+            .query(&QueryParam::new("next_token", &next_token))
+            .query(&QueryParam::new("q", &q))
+            .query(&QueryParam::new("sort", &sort))
+            .query(&QueryParam::new("vulnerable", &vulnerable))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -49666,9 +49343,9 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("ecosystem", &ecosystem))
-            .query(&progenitor_client::QueryParam::new("name", &name))
-            .query(&progenitor_client::QueryParam::new("version", &version))
+            .query(&QueryParam::new("ecosystem", &ecosystem))
+            .query(&QueryParam::new("name", &name))
+            .query(&QueryParam::new("version", &version))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -49723,9 +49400,9 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("ecosystem", &ecosystem))
-            .query(&progenitor_client::QueryParam::new("from", &from))
-            .query(&progenitor_client::QueryParam::new("to", &to))
+            .query(&QueryParam::new("ecosystem", &ecosystem))
+            .query(&QueryParam::new("from", &from))
+            .query(&QueryParam::new("to", &to))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -49816,8 +49493,8 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("limit", &limit))
-            .query(&progenitor_client::QueryParam::new("query", &query))
+            .query(&QueryParam::new("limit", &limit))
+            .query(&QueryParam::new("query", &query))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -49880,35 +49557,14 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new(
-                "observed_cursor",
-                &observed_cursor,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "observed_limit",
-                &observed_limit,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "observed_monitored",
-                &observed_monitored,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "observed_search",
-                &observed_search,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "observed_status",
-                &observed_status,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "observed_type",
-                &observed_type,
-            ))
-            .query(&progenitor_client::QueryParam::new("running", &running))
-            .query(&progenitor_client::QueryParam::new(
-                "running_repo",
-                &running_repo,
-            ))
+            .query(&QueryParam::new("observed_cursor", &observed_cursor))
+            .query(&QueryParam::new("observed_limit", &observed_limit))
+            .query(&QueryParam::new("observed_monitored", &observed_monitored))
+            .query(&QueryParam::new("observed_search", &observed_search))
+            .query(&QueryParam::new("observed_status", &observed_status))
+            .query(&QueryParam::new("observed_type", &observed_type))
+            .query(&QueryParam::new("running", &running))
+            .query(&QueryParam::new("running_repo", &running_repo))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -50219,13 +49875,10 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new(
-                "enterprise",
-                &enterprise,
-            ))
-            .query(&progenitor_client::QueryParam::new("instance", &instance))
-            .query(&progenitor_client::QueryParam::new("max_orgs", &max_orgs))
-            .query(&progenitor_client::QueryParam::new("orgs", &orgs))
+            .query(&QueryParam::new("enterprise", &enterprise))
+            .query(&QueryParam::new("instance", &instance))
+            .query(&QueryParam::new("max_orgs", &max_orgs))
+            .query(&QueryParam::new("orgs", &orgs))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -50288,14 +49941,11 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new(
-                "enterprise",
-                &enterprise,
-            ))
-            .query(&progenitor_client::QueryParam::new("instance", &instance))
-            .query(&progenitor_client::QueryParam::new("max_orgs", &max_orgs))
-            .query(&progenitor_client::QueryParam::new("orgs", &orgs))
-            .query(&progenitor_client::QueryParam::new("repos", &repos))
+            .query(&QueryParam::new("enterprise", &enterprise))
+            .query(&QueryParam::new("instance", &instance))
+            .query(&QueryParam::new("max_orgs", &max_orgs))
+            .query(&QueryParam::new("orgs", &orgs))
+            .query(&QueryParam::new("repos", &repos))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -50507,13 +50157,10 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new(
-                "enterprise",
-                &enterprise,
-            ))
-            .query(&progenitor_client::QueryParam::new("instance", &instance))
-            .query(&progenitor_client::QueryParam::new("max_orgs", &max_orgs))
-            .query(&progenitor_client::QueryParam::new("orgs", &orgs))
+            .query(&QueryParam::new("enterprise", &enterprise))
+            .query(&QueryParam::new("instance", &instance))
+            .query(&QueryParam::new("max_orgs", &max_orgs))
+            .query(&QueryParam::new("orgs", &orgs))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -50851,7 +50498,7 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("scores", &scores))
+            .query(&QueryParam::new("scores", &scores))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -50911,18 +50558,12 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("end_date", &end_date))
-            .query(&progenitor_client::QueryParam::new(
-                "enterprise",
-                &enterprise,
-            ))
-            .query(&progenitor_client::QueryParam::new("instance", &instance))
-            .query(&progenitor_client::QueryParam::new("max_orgs", &max_orgs))
-            .query(&progenitor_client::QueryParam::new("orgs", &orgs))
-            .query(&progenitor_client::QueryParam::new(
-                "start_date",
-                &start_date,
-            ))
+            .query(&QueryParam::new("end_date", &end_date))
+            .query(&QueryParam::new("enterprise", &enterprise))
+            .query(&QueryParam::new("instance", &instance))
+            .query(&QueryParam::new("max_orgs", &max_orgs))
+            .query(&QueryParam::new("orgs", &orgs))
+            .query(&QueryParam::new("start_date", &start_date))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -50974,11 +50615,8 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("end_date", &end_date))
-            .query(&progenitor_client::QueryParam::new(
-                "start_date",
-                &start_date,
-            ))
+            .query(&QueryParam::new("end_date", &end_date))
+            .query(&QueryParam::new("start_date", &start_date))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -51648,39 +51286,21 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new(
-                "agent_version",
-                &agent_version,
-            ))
-            .query(&progenitor_client::QueryParam::new("criteria", &criteria))
-            .query(&progenitor_client::QueryParam::new(
-                "has_resource",
-                &has_resource,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "next_token",
-                &next_token,
-            ))
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new("platform", &platform))
-            .query(&progenitor_client::QueryParam::new("presence", &presence))
-            .query(&progenitor_client::QueryParam::new("search", &search))
-            .query(&progenitor_client::QueryParam::new(
-                "search_mode",
-                &search_mode,
-            ))
-            .query(&progenitor_client::QueryParam::new("slim", &slim))
-            .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
-            .query(&progenitor_client::QueryParam::new(
-                "sort_order",
-                &sort_order,
-            ))
-            .query(&progenitor_client::QueryParam::new("status", &status))
-            .query(&progenitor_client::QueryParam::new(
-                "user_identity",
-                &user_identity,
-            ))
+            .query(&QueryParam::new("agent_version", &agent_version))
+            .query(&QueryParam::new("criteria", &criteria))
+            .query(&QueryParam::new("has_resource", &has_resource))
+            .query(&QueryParam::new("next_token", &next_token))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("platform", &platform))
+            .query(&QueryParam::new("presence", &presence))
+            .query(&QueryParam::new("search", &search))
+            .query(&QueryParam::new("search_mode", &search_mode))
+            .query(&QueryParam::new("slim", &slim))
+            .query(&QueryParam::new("sort_by", &sort_by))
+            .query(&QueryParam::new("sort_order", &sort_order))
+            .query(&QueryParam::new("status", &status))
+            .query(&QueryParam::new("user_identity", &user_identity))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -51740,12 +51360,9 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new(
-                "exclude_platform",
-                &exclude_platform,
-            ))
-            .query(&progenitor_client::QueryParam::new("limit", &limit))
-            .query(&progenitor_client::QueryParam::new("q", &q))
+            .query(&QueryParam::new("exclude_platform", &exclude_platform))
+            .query(&QueryParam::new("limit", &limit))
+            .query(&QueryParam::new("q", &q))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -52080,11 +51697,8 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new(
-                "next_token",
-                &next_token,
-            ))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("next_token", &next_token))
+            .query(&QueryParam::new("page_size", &page_size))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -52147,17 +51761,11 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("agent", &agent))
-            .query(&progenitor_client::QueryParam::new(
-                "has_plugin",
-                &has_plugin,
-            ))
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new(
-                "plugin_key",
-                &plugin_key,
-            ))
+            .query(&QueryParam::new("agent", &agent))
+            .query(&QueryParam::new("has_plugin", &has_plugin))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("plugin_key", &plugin_key))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -52263,10 +51871,10 @@ impl Client {
         let mut request = self
             .client
             .get(url)
-            .query(&progenitor_client::QueryParam::new("limit", &limit))
-            .query(&progenitor_client::QueryParam::new("package", &package))
-            .query(&progenitor_client::QueryParam::new("status", &status))
-            .query(&progenitor_client::QueryParam::new("version", &version))
+            .query(&QueryParam::new("limit", &limit))
+            .query(&QueryParam::new("package", &package))
+            .query(&QueryParam::new("status", &status))
+            .query(&QueryParam::new("version", &version))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -52381,14 +51989,11 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("limit", &limit))
-            .query(&progenitor_client::QueryParam::new(
-                "nextToken",
-                &next_token,
-            ))
-            .query(&progenitor_client::QueryParam::new("package", &package))
-            .query(&progenitor_client::QueryParam::new("status", &status))
-            .query(&progenitor_client::QueryParam::new("version", &version))
+            .query(&QueryParam::new("limit", &limit))
+            .query(&QueryParam::new("nextToken", &next_token))
+            .query(&QueryParam::new("package", &package))
+            .query(&QueryParam::new("status", &status))
+            .query(&QueryParam::new("version", &version))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -52504,13 +52109,10 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new(
-                "package_type",
-                &package_type,
-            ))
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new("search", &search))
+            .query(&QueryParam::new("package_type", &package_type))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("search", &search))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -52746,16 +52348,13 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("campaign", &campaign))
-            .query(&progenitor_client::QueryParam::new(
-                "confidence",
-                &confidence,
-            ))
-            .query(&progenitor_client::QueryParam::new("end", &end))
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new("start", &start))
-            .query(&progenitor_client::QueryParam::new("status", &status))
+            .query(&QueryParam::new("campaign", &campaign))
+            .query(&QueryParam::new("confidence", &confidence))
+            .query(&QueryParam::new("end", &end))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("start", &start))
+            .query(&QueryParam::new("status", &status))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -52812,14 +52411,11 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new("risk_type", &risk_type))
-            .query(&progenitor_client::QueryParam::new("search", &search))
-            .query(&progenitor_client::QueryParam::new(
-                "sort_order",
-                &sort_order,
-            ))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("risk_type", &risk_type))
+            .query(&QueryParam::new("search", &search))
+            .query(&QueryParam::new("sort_order", &sort_order))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -52944,32 +52540,20 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new(
-                "broad_host_access",
-                &broad_host_access,
-            ))
-            .query(&progenitor_client::QueryParam::new(
+            .query(&QueryParam::new("broad_host_access", &broad_host_access))
+            .query(&QueryParam::new(
                 "broad_script_access",
                 &broad_script_access,
             ))
-            .query(&progenitor_client::QueryParam::new(
-                "browser_id",
-                &browser_id,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "capability",
-                &capability,
-            ))
-            .query(&progenitor_client::QueryParam::new("engine", &engine))
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new("search", &search))
-            .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
-            .query(&progenitor_client::QueryParam::new(
-                "sort_order",
-                &sort_order,
-            ))
-            .query(&progenitor_client::QueryParam::new("store", &store))
+            .query(&QueryParam::new("browser_id", &browser_id))
+            .query(&QueryParam::new("capability", &capability))
+            .query(&QueryParam::new("engine", &engine))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("search", &search))
+            .query(&QueryParam::new("sort_by", &sort_by))
+            .query(&QueryParam::new("sort_order", &sort_order))
+            .query(&QueryParam::new("store", &store))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -53030,13 +52614,10 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new(
-                "extension_id",
-                &extension_id,
-            ))
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new("version", &version))
+            .query(&QueryParam::new("extension_id", &extension_id))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("version", &version))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -53106,20 +52687,14 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("end_time", &end_time))
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new("search", &search))
-            .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
-            .query(&progenitor_client::QueryParam::new(
-                "sort_order",
-                &sort_order,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "start_time",
-                &start_time,
-            ))
-            .query(&progenitor_client::QueryParam::new("status", &status))
+            .query(&QueryParam::new("end_time", &end_time))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("search", &search))
+            .query(&QueryParam::new("sort_by", &sort_by))
+            .query(&QueryParam::new("sort_order", &sort_order))
+            .query(&QueryParam::new("start_time", &start_time))
+            .query(&QueryParam::new("status", &status))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -53239,20 +52814,14 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("end_time", &end_time))
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new("search", &search))
-            .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
-            .query(&progenitor_client::QueryParam::new(
-                "sort_order",
-                &sort_order,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "start_time",
-                &start_time,
-            ))
-            .query(&progenitor_client::QueryParam::new("status", &status))
+            .query(&QueryParam::new("end_time", &end_time))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("search", &search))
+            .query(&QueryParam::new("sort_by", &sort_by))
+            .query(&QueryParam::new("sort_order", &sort_order))
+            .query(&QueryParam::new("start_time", &start_time))
+            .query(&QueryParam::new("status", &status))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -53310,16 +52879,10 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new(
-                "next_token",
-                &next_token,
-            ))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new("q", &q))
-            .query(&progenitor_client::QueryParam::new(
-                "search_preset",
-                &search_preset,
-            ))
+            .query(&QueryParam::new("next_token", &next_token))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("q", &q))
+            .query(&QueryParam::new("search_preset", &search_preset))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -53445,20 +53008,14 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("end_time", &end_time))
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new("search", &search))
-            .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
-            .query(&progenitor_client::QueryParam::new(
-                "sort_order",
-                &sort_order,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "start_time",
-                &start_time,
-            ))
-            .query(&progenitor_client::QueryParam::new("status", &status))
+            .query(&QueryParam::new("end_time", &end_time))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("search", &search))
+            .query(&QueryParam::new("sort_by", &sort_by))
+            .query(&QueryParam::new("sort_order", &sort_order))
+            .query(&QueryParam::new("start_time", &start_time))
+            .query(&QueryParam::new("status", &status))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -53523,18 +53080,12 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("device_id", &device_id))
-            .query(&progenitor_client::QueryParam::new("evidence", &evidence))
-            .query(&progenitor_client::QueryParam::new("limit", &limit))
-            .query(&progenitor_client::QueryParam::new(
-                "module_path",
-                &module_path,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "next_token",
-                &next_token,
-            ))
-            .query(&progenitor_client::QueryParam::new("status", &status))
+            .query(&QueryParam::new("device_id", &device_id))
+            .query(&QueryParam::new("evidence", &evidence))
+            .query(&QueryParam::new("limit", &limit))
+            .query(&QueryParam::new("module_path", &module_path))
+            .query(&QueryParam::new("next_token", &next_token))
+            .query(&QueryParam::new("status", &status))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -53666,20 +53217,14 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("end_time", &end_time))
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new("search", &search))
-            .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
-            .query(&progenitor_client::QueryParam::new(
-                "sort_order",
-                &sort_order,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "start_time",
-                &start_time,
-            ))
-            .query(&progenitor_client::QueryParam::new("status", &status))
+            .query(&QueryParam::new("end_time", &end_time))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("search", &search))
+            .query(&QueryParam::new("sort_by", &sort_by))
+            .query(&QueryParam::new("sort_order", &sort_order))
+            .query(&QueryParam::new("start_time", &start_time))
+            .query(&QueryParam::new("status", &status))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -53748,22 +53293,13 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("device_id", &device_id))
-            .query(&progenitor_client::QueryParam::new("evidence", &evidence))
-            .query(&progenitor_client::QueryParam::new("limit", &limit))
-            .query(&progenitor_client::QueryParam::new(
-                "next_token",
-                &next_token,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "origin_key",
-                &origin_key,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "package_name",
-                &package_name,
-            ))
-            .query(&progenitor_client::QueryParam::new("status", &status))
+            .query(&QueryParam::new("device_id", &device_id))
+            .query(&QueryParam::new("evidence", &evidence))
+            .query(&QueryParam::new("limit", &limit))
+            .query(&QueryParam::new("next_token", &next_token))
+            .query(&QueryParam::new("origin_key", &origin_key))
+            .query(&QueryParam::new("package_name", &package_name))
+            .query(&QueryParam::new("status", &status))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -53897,20 +53433,14 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("end_time", &end_time))
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new("search", &search))
-            .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
-            .query(&progenitor_client::QueryParam::new(
-                "sort_order",
-                &sort_order,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "start_time",
-                &start_time,
-            ))
-            .query(&progenitor_client::QueryParam::new("status", &status))
+            .query(&QueryParam::new("end_time", &end_time))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("search", &search))
+            .query(&QueryParam::new("sort_by", &sort_by))
+            .query(&QueryParam::new("sort_order", &sort_order))
+            .query(&QueryParam::new("start_time", &start_time))
+            .query(&QueryParam::new("status", &status))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -53979,22 +53509,13 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("device_id", &device_id))
-            .query(&progenitor_client::QueryParam::new("evidence", &evidence))
-            .query(&progenitor_client::QueryParam::new("limit", &limit))
-            .query(&progenitor_client::QueryParam::new(
-                "next_token",
-                &next_token,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "origin_key",
-                &origin_key,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "package_name",
-                &package_name,
-            ))
-            .query(&progenitor_client::QueryParam::new("status", &status))
+            .query(&QueryParam::new("device_id", &device_id))
+            .query(&QueryParam::new("evidence", &evidence))
+            .query(&QueryParam::new("limit", &limit))
+            .query(&QueryParam::new("next_token", &next_token))
+            .query(&QueryParam::new("origin_key", &origin_key))
+            .query(&QueryParam::new("package_name", &package_name))
+            .query(&QueryParam::new("status", &status))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -54129,20 +53650,14 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("end_time", &end_time))
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new("search", &search))
-            .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
-            .query(&progenitor_client::QueryParam::new(
-                "sort_order",
-                &sort_order,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "start_time",
-                &start_time,
-            ))
-            .query(&progenitor_client::QueryParam::new("status", &status))
+            .query(&QueryParam::new("end_time", &end_time))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("search", &search))
+            .query(&QueryParam::new("sort_by", &sort_by))
+            .query(&QueryParam::new("sort_order", &sort_order))
+            .query(&QueryParam::new("start_time", &start_time))
+            .query(&QueryParam::new("status", &status))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -54210,22 +53725,13 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("device_id", &device_id))
-            .query(&progenitor_client::QueryParam::new("evidence", &evidence))
-            .query(&progenitor_client::QueryParam::new("limit", &limit))
-            .query(&progenitor_client::QueryParam::new(
-                "next_token",
-                &next_token,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "origin_key",
-                &origin_key,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "package_name",
-                &package_name,
-            ))
-            .query(&progenitor_client::QueryParam::new("status", &status))
+            .query(&QueryParam::new("device_id", &device_id))
+            .query(&QueryParam::new("evidence", &evidence))
+            .query(&QueryParam::new("limit", &limit))
+            .query(&QueryParam::new("next_token", &next_token))
+            .query(&QueryParam::new("origin_key", &origin_key))
+            .query(&QueryParam::new("package_name", &package_name))
+            .query(&QueryParam::new("status", &status))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -54363,20 +53869,14 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("end_time", &end_time))
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new("search", &search))
-            .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
-            .query(&progenitor_client::QueryParam::new(
-                "sort_order",
-                &sort_order,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "start_time",
-                &start_time,
-            ))
-            .query(&progenitor_client::QueryParam::new("status", &status))
+            .query(&QueryParam::new("end_time", &end_time))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("search", &search))
+            .query(&QueryParam::new("sort_by", &sort_by))
+            .query(&QueryParam::new("sort_order", &sort_order))
+            .query(&QueryParam::new("start_time", &start_time))
+            .query(&QueryParam::new("status", &status))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -54445,22 +53945,13 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("device_id", &device_id))
-            .query(&progenitor_client::QueryParam::new("evidence", &evidence))
-            .query(&progenitor_client::QueryParam::new("limit", &limit))
-            .query(&progenitor_client::QueryParam::new(
-                "next_token",
-                &next_token,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "origin_key",
-                &origin_key,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "package_name",
-                &package_name,
-            ))
-            .query(&progenitor_client::QueryParam::new("status", &status))
+            .query(&QueryParam::new("device_id", &device_id))
+            .query(&QueryParam::new("evidence", &evidence))
+            .query(&QueryParam::new("limit", &limit))
+            .query(&QueryParam::new("next_token", &next_token))
+            .query(&QueryParam::new("origin_key", &origin_key))
+            .query(&QueryParam::new("package_name", &package_name))
+            .query(&QueryParam::new("status", &status))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -54593,16 +54084,10 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new(
-                "audit_type",
-                &audit_type,
-            ))
-            .query(&progenitor_client::QueryParam::new("ecosystem", &ecosystem))
-            .query(&progenitor_client::QueryParam::new("limit", &limit))
-            .query(&progenitor_client::QueryParam::new(
-                "next_token",
-                &next_token,
-            ))
+            .query(&QueryParam::new("audit_type", &audit_type))
+            .query(&QueryParam::new("ecosystem", &ecosystem))
+            .query(&QueryParam::new("limit", &limit))
+            .query(&QueryParam::new("next_token", &next_token))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -54683,23 +54168,17 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new(
-                "audit_type",
-                &audit_type,
-            ))
-            .query(&progenitor_client::QueryParam::new("cooldown", &cooldown))
-            .query(&progenitor_client::QueryParam::new("ecosystem", &ecosystem))
-            .query(&progenitor_client::QueryParam::new("findings", &findings))
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new("proxy", &proxy))
-            .query(&progenitor_client::QueryParam::new("registry", &registry))
-            .query(&progenitor_client::QueryParam::new("search", &search))
-            .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
-            .query(&progenitor_client::QueryParam::new(
-                "sort_order",
-                &sort_order,
-            ))
+            .query(&QueryParam::new("audit_type", &audit_type))
+            .query(&QueryParam::new("cooldown", &cooldown))
+            .query(&QueryParam::new("ecosystem", &ecosystem))
+            .query(&QueryParam::new("findings", &findings))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("proxy", &proxy))
+            .query(&QueryParam::new("registry", &registry))
+            .query(&QueryParam::new("search", &search))
+            .query(&QueryParam::new("sort_by", &sort_by))
+            .query(&QueryParam::new("sort_order", &sort_order))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -54754,13 +54233,10 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new("search", &search))
-            .query(&progenitor_client::QueryParam::new(
-                "sort_order",
-                &sort_order,
-            ))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("search", &search))
+            .query(&QueryParam::new("sort_order", &sort_order))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -54856,13 +54332,10 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new("search", &search))
-            .query(&progenitor_client::QueryParam::new(
-                "sort_order",
-                &sort_order,
-            ))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("search", &search))
+            .query(&QueryParam::new("sort_order", &sort_order))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -54980,42 +54453,24 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("agent", &agent))
-            .query(&progenitor_client::QueryParam::new("has_code", &has_code))
-            .query(&progenitor_client::QueryParam::new("has_hooks", &has_hooks))
-            .query(&progenitor_client::QueryParam::new(
-                "has_plugin",
-                &has_plugin,
-            ))
-            .query(&progenitor_client::QueryParam::new(
+            .query(&QueryParam::new("agent", &agent))
+            .query(&QueryParam::new("has_code", &has_code))
+            .query(&QueryParam::new("has_hooks", &has_hooks))
+            .query(&QueryParam::new("has_plugin", &has_plugin))
+            .query(&QueryParam::new(
                 "has_shell_injection",
                 &has_shell_injection,
             ))
-            .query(&progenitor_client::QueryParam::new(
-                "managed_by",
-                &managed_by,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "next_token",
-                &next_token,
-            ))
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new(
-                "plugin_key",
-                &plugin_key,
-            ))
-            .query(&progenitor_client::QueryParam::new("scope", &scope))
-            .query(&progenitor_client::QueryParam::new("search", &search))
-            .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
-            .query(&progenitor_client::QueryParam::new(
-                "sort_order",
-                &sort_order,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "source_type",
-                &source_type,
-            ))
+            .query(&QueryParam::new("managed_by", &managed_by))
+            .query(&QueryParam::new("next_token", &next_token))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("plugin_key", &plugin_key))
+            .query(&QueryParam::new("scope", &scope))
+            .query(&QueryParam::new("search", &search))
+            .query(&QueryParam::new("sort_by", &sort_by))
+            .query(&QueryParam::new("sort_order", &sort_order))
+            .query(&QueryParam::new("source_type", &source_type))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -55136,27 +54591,18 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("agent", &agent))
-            .query(&progenitor_client::QueryParam::new(
-                "configured_enabled",
-                &configured_enabled,
-            ))
-            .query(&progenitor_client::QueryParam::new("enabled", &enabled))
-            .query(&progenitor_client::QueryParam::new("installed", &installed))
-            .query(&progenitor_client::QueryParam::new("kind", &kind))
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new("q", &q))
-            .query(&progenitor_client::QueryParam::new("scope", &scope))
-            .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
-            .query(&progenitor_client::QueryParam::new(
-                "sort_order",
-                &sort_order,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "source_kind",
-                &source_kind,
-            ))
+            .query(&QueryParam::new("agent", &agent))
+            .query(&QueryParam::new("configured_enabled", &configured_enabled))
+            .query(&QueryParam::new("enabled", &enabled))
+            .query(&QueryParam::new("installed", &installed))
+            .query(&QueryParam::new("kind", &kind))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("q", &q))
+            .query(&QueryParam::new("scope", &scope))
+            .query(&QueryParam::new("sort_by", &sort_by))
+            .query(&QueryParam::new("sort_order", &sort_order))
+            .query(&QueryParam::new("source_kind", &source_kind))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -55233,27 +54679,18 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("agent", &agent))
-            .query(&progenitor_client::QueryParam::new(
-                "configured_enabled",
-                &configured_enabled,
-            ))
-            .query(&progenitor_client::QueryParam::new("device_id", &device_id))
-            .query(&progenitor_client::QueryParam::new("enabled", &enabled))
-            .query(&progenitor_client::QueryParam::new("installed", &installed))
-            .query(&progenitor_client::QueryParam::new(
-                "instance_id",
-                &instance_id,
-            ))
-            .query(&progenitor_client::QueryParam::new("kind", &kind))
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new("q", &q))
-            .query(&progenitor_client::QueryParam::new("scope", &scope))
-            .query(&progenitor_client::QueryParam::new(
-                "source_kind",
-                &source_kind,
-            ))
+            .query(&QueryParam::new("agent", &agent))
+            .query(&QueryParam::new("configured_enabled", &configured_enabled))
+            .query(&QueryParam::new("device_id", &device_id))
+            .query(&QueryParam::new("enabled", &enabled))
+            .query(&QueryParam::new("installed", &installed))
+            .query(&QueryParam::new("instance_id", &instance_id))
+            .query(&QueryParam::new("kind", &kind))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("q", &q))
+            .query(&QueryParam::new("scope", &scope))
+            .query(&QueryParam::new("source_kind", &source_kind))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -55332,27 +54769,18 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("agent", &agent))
-            .query(&progenitor_client::QueryParam::new(
-                "configured_enabled",
-                &configured_enabled,
-            ))
-            .query(&progenitor_client::QueryParam::new("enabled", &enabled))
-            .query(&progenitor_client::QueryParam::new("installed", &installed))
-            .query(&progenitor_client::QueryParam::new("kind", &kind))
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new("q", &q))
-            .query(&progenitor_client::QueryParam::new("scope", &scope))
-            .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
-            .query(&progenitor_client::QueryParam::new(
-                "sort_order",
-                &sort_order,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "source_kind",
-                &source_kind,
-            ))
+            .query(&QueryParam::new("agent", &agent))
+            .query(&QueryParam::new("configured_enabled", &configured_enabled))
+            .query(&QueryParam::new("enabled", &enabled))
+            .query(&QueryParam::new("installed", &installed))
+            .query(&QueryParam::new("kind", &kind))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("q", &q))
+            .query(&QueryParam::new("scope", &scope))
+            .query(&QueryParam::new("sort_by", &sort_by))
+            .query(&QueryParam::new("sort_order", &sort_order))
+            .query(&QueryParam::new("source_kind", &source_kind))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -55434,26 +54862,17 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("agent", &agent))
-            .query(&progenitor_client::QueryParam::new(
-                "configured_enabled",
-                &configured_enabled,
-            ))
-            .query(&progenitor_client::QueryParam::new("enabled", &enabled))
-            .query(&progenitor_client::QueryParam::new("installed", &installed))
-            .query(&progenitor_client::QueryParam::new(
-                "instance_id",
-                &instance_id,
-            ))
-            .query(&progenitor_client::QueryParam::new("kind", &kind))
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new("q", &q))
-            .query(&progenitor_client::QueryParam::new("scope", &scope))
-            .query(&progenitor_client::QueryParam::new(
-                "source_kind",
-                &source_kind,
-            ))
+            .query(&QueryParam::new("agent", &agent))
+            .query(&QueryParam::new("configured_enabled", &configured_enabled))
+            .query(&QueryParam::new("enabled", &enabled))
+            .query(&QueryParam::new("installed", &installed))
+            .query(&QueryParam::new("instance_id", &instance_id))
+            .query(&QueryParam::new("kind", &kind))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("q", &q))
+            .query(&QueryParam::new("scope", &scope))
+            .query(&QueryParam::new("source_kind", &source_kind))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -55563,9 +54982,9 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new("search", &search))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("search", &search))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -55643,16 +55062,13 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("campaign", &campaign))
-            .query(&progenitor_client::QueryParam::new(
-                "confidence",
-                &confidence,
-            ))
-            .query(&progenitor_client::QueryParam::new("end", &end))
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new("start", &start))
-            .query(&progenitor_client::QueryParam::new("status", &status))
+            .query(&QueryParam::new("campaign", &campaign))
+            .query(&QueryParam::new("confidence", &confidence))
+            .query(&QueryParam::new("end", &end))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("start", &start))
+            .query(&QueryParam::new("status", &status))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -56014,18 +55430,12 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new(
-                "package_type",
-                &package_type,
-            ))
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new("search", &search))
-            .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
-            .query(&progenitor_client::QueryParam::new(
-                "sort_order",
-                &sort_order,
-            ))
+            .query(&QueryParam::new("package_type", &package_type))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("search", &search))
+            .query(&QueryParam::new("sort_by", &sort_by))
+            .query(&QueryParam::new("sort_order", &sort_order))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -56135,14 +55545,11 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new(
-                "package_type",
-                &package_type,
-            ))
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new("platform", &platform))
-            .query(&progenitor_client::QueryParam::new("search", &search))
+            .query(&QueryParam::new("package_type", &package_type))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("platform", &platform))
+            .query(&QueryParam::new("search", &search))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -56203,13 +55610,10 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new(
-                "package_type",
-                &package_type,
-            ))
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new("platform", &platform))
+            .query(&QueryParam::new("package_type", &package_type))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("platform", &platform))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -56261,14 +55665,8 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new(
-                "extension_id",
-                &extension_id,
-            ))
-            .query(&progenitor_client::QueryParam::new(
-                "marketplace_type",
-                &marketplace_type,
-            ))
+            .query(&QueryParam::new("extension_id", &extension_id))
+            .query(&QueryParam::new("marketplace_type", &marketplace_type))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -56838,10 +56236,10 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("category", &category))
-            .query(&progenitor_client::QueryParam::new("format", &format))
-            .query(&progenitor_client::QueryParam::new("os", &os))
-            .query(&progenitor_client::QueryParam::new("target", &target))
+            .query(&QueryParam::new("category", &category))
+            .query(&QueryParam::new("format", &format))
+            .query(&QueryParam::new("os", &os))
+            .query(&QueryParam::new("target", &target))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -56900,8 +56298,8 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("category", &category))
-            .query(&progenitor_client::QueryParam::new("target", &target))
+            .query(&QueryParam::new("category", &category))
+            .query(&QueryParam::new("target", &target))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -57063,9 +56461,9 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("campaign", &campaign))
-            .query(&progenitor_client::QueryParam::new("search", &search))
-            .query(&progenitor_client::QueryParam::new("severity", &severity))
+            .query(&QueryParam::new("campaign", &campaign))
+            .query(&QueryParam::new("search", &search))
+            .query(&QueryParam::new("severity", &severity))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -57125,17 +56523,11 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new(
-                "has_findings",
-                &has_findings,
-            ))
-            .query(&progenitor_client::QueryParam::new("limit", &limit))
-            .query(&progenitor_client::QueryParam::new(
-                "next_token",
-                &next_token,
-            ))
-            .query(&progenitor_client::QueryParam::new("repo", &repo))
-            .query(&progenitor_client::QueryParam::new("status", &status))
+            .query(&QueryParam::new("has_findings", &has_findings))
+            .query(&QueryParam::new("limit", &limit))
+            .query(&QueryParam::new("next_token", &next_token))
+            .query(&QueryParam::new("repo", &repo))
+            .query(&QueryParam::new("status", &status))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -57204,21 +56596,18 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("campaign", &campaign))
-            .query(&progenitor_client::QueryParam::new(
+            .query(&QueryParam::new("campaign", &campaign))
+            .query(&QueryParam::new(
                 "include_occurrences",
                 &include_occurrences,
             ))
-            .query(&progenitor_client::QueryParam::new("limit", &limit))
-            .query(&progenitor_client::QueryParam::new(
-                "next_token",
-                &next_token,
-            ))
-            .query(&progenitor_client::QueryParam::new("repo", &repo))
-            .query(&progenitor_client::QueryParam::new("rule_id", &rule_id))
-            .query(&progenitor_client::QueryParam::new("search", &search))
-            .query(&progenitor_client::QueryParam::new("severity", &severity))
-            .query(&progenitor_client::QueryParam::new("status", &status))
+            .query(&QueryParam::new("limit", &limit))
+            .query(&QueryParam::new("next_token", &next_token))
+            .query(&QueryParam::new("repo", &repo))
+            .query(&QueryParam::new("rule_id", &rule_id))
+            .query(&QueryParam::new("search", &search))
+            .query(&QueryParam::new("severity", &severity))
+            .query(&QueryParam::new("status", &status))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -57327,9 +56716,9 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("campaign", &campaign))
-            .query(&progenitor_client::QueryParam::new("search", &search))
-            .query(&progenitor_client::QueryParam::new("severity", &severity))
+            .query(&QueryParam::new("campaign", &campaign))
+            .query(&QueryParam::new("search", &search))
+            .query(&QueryParam::new("severity", &severity))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -57391,18 +56780,12 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new(
-                "has_findings",
-                &has_findings,
-            ))
-            .query(&progenitor_client::QueryParam::new("limit", &limit))
-            .query(&progenitor_client::QueryParam::new(
-                "next_token",
-                &next_token,
-            ))
-            .query(&progenitor_client::QueryParam::new("owner", &owner))
-            .query(&progenitor_client::QueryParam::new("repo", &repo))
-            .query(&progenitor_client::QueryParam::new("status", &status))
+            .query(&QueryParam::new("has_findings", &has_findings))
+            .query(&QueryParam::new("limit", &limit))
+            .query(&QueryParam::new("next_token", &next_token))
+            .query(&QueryParam::new("owner", &owner))
+            .query(&QueryParam::new("repo", &repo))
+            .query(&QueryParam::new("status", &status))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -57473,22 +56856,19 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("campaign", &campaign))
-            .query(&progenitor_client::QueryParam::new(
+            .query(&QueryParam::new("campaign", &campaign))
+            .query(&QueryParam::new(
                 "include_occurrences",
                 &include_occurrences,
             ))
-            .query(&progenitor_client::QueryParam::new("limit", &limit))
-            .query(&progenitor_client::QueryParam::new(
-                "next_token",
-                &next_token,
-            ))
-            .query(&progenitor_client::QueryParam::new("owner", &owner))
-            .query(&progenitor_client::QueryParam::new("repo", &repo))
-            .query(&progenitor_client::QueryParam::new("rule_id", &rule_id))
-            .query(&progenitor_client::QueryParam::new("search", &search))
-            .query(&progenitor_client::QueryParam::new("severity", &severity))
-            .query(&progenitor_client::QueryParam::new("status", &status))
+            .query(&QueryParam::new("limit", &limit))
+            .query(&QueryParam::new("next_token", &next_token))
+            .query(&QueryParam::new("owner", &owner))
+            .query(&QueryParam::new("repo", &repo))
+            .query(&QueryParam::new("rule_id", &rule_id))
+            .query(&QueryParam::new("search", &search))
+            .query(&QueryParam::new("severity", &severity))
+            .query(&QueryParam::new("status", &status))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -57944,16 +57324,10 @@ impl Client {
         let mut request = self
             .client
             .get(url)
-            .query(&progenitor_client::QueryParam::new(
-                "action_name",
-                &action_name,
-            ))
-            .query(&progenitor_client::QueryParam::new("end_time", &end_time))
-            .query(&progenitor_client::QueryParam::new("owner", &owner))
-            .query(&progenitor_client::QueryParam::new(
-                "start_time",
-                &start_time,
-            ))
+            .query(&QueryParam::new("action_name", &action_name))
+            .query(&QueryParam::new("end_time", &end_time))
+            .query(&QueryParam::new("owner", &owner))
+            .query(&QueryParam::new("start_time", &start_time))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -58061,14 +57435,11 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("end_date", &end_date))
-            .query(&progenitor_client::QueryParam::new("org", &org))
-            .query(&progenitor_client::QueryParam::new("repo", &repo))
-            .query(&progenitor_client::QueryParam::new("server", &server))
-            .query(&progenitor_client::QueryParam::new(
-                "start_date",
-                &start_date,
-            ))
+            .query(&QueryParam::new("end_date", &end_date))
+            .query(&QueryParam::new("org", &org))
+            .query(&QueryParam::new("repo", &repo))
+            .query(&QueryParam::new("server", &server))
+            .query(&QueryParam::new("start_date", &start_date))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -58122,11 +57493,8 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("end_date", &end_date))
-            .query(&progenitor_client::QueryParam::new(
-                "start_date",
-                &start_date,
-            ))
+            .query(&QueryParam::new("end_date", &end_date))
+            .query(&QueryParam::new("start_date", &start_date))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -58459,11 +57827,11 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("filter", &filter))
-            .query(&progenitor_client::QueryParam::new("page", &page))
-            .query(&progenitor_client::QueryParam::new("page_size", &page_size))
-            .query(&progenitor_client::QueryParam::new("search", &search))
-            .query(&progenitor_client::QueryParam::new("type", &type_))
+            .query(&QueryParam::new("filter", &filter))
+            .query(&QueryParam::new("page", &page))
+            .query(&QueryParam::new("page_size", &page_size))
+            .query(&QueryParam::new("search", &search))
+            .query(&QueryParam::new("type", &type_))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -58888,7 +58256,7 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("key", &key))
+            .query(&QueryParam::new("key", &key))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -59080,7 +58448,7 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("key", &key))
+            .query(&QueryParam::new("key", &key))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -59365,13 +58733,13 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("category", &category))
-            .query(&progenitor_client::QueryParam::new("cursor", &cursor))
-            .query(&progenitor_client::QueryParam::new("from", &from))
-            .query(&progenitor_client::QueryParam::new("limit", &limit))
-            .query(&progenitor_client::QueryParam::new("q", &q))
-            .query(&progenitor_client::QueryParam::new("to", &to))
-            .query(&progenitor_client::QueryParam::new("token_key", &token_key))
+            .query(&QueryParam::new("category", &category))
+            .query(&QueryParam::new("cursor", &cursor))
+            .query(&QueryParam::new("from", &from))
+            .query(&QueryParam::new("limit", &limit))
+            .query(&QueryParam::new("q", &q))
+            .query(&QueryParam::new("to", &to))
+            .query(&QueryParam::new("token_key", &token_key))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -59417,7 +58785,7 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("category", &category))
+            .query(&QueryParam::new("category", &category))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -59657,19 +59025,13 @@ impl Client {
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
-            .query(&progenitor_client::QueryParam::new("filter", &filter))
-            .query(&progenitor_client::QueryParam::new("item_page", &item_page))
-            .query(&progenitor_client::QueryParam::new(
-                "item_page_size",
-                &item_page_size,
-            ))
-            .query(&progenitor_client::QueryParam::new("org_page", &org_page))
-            .query(&progenitor_client::QueryParam::new(
-                "org_page_size",
-                &org_page_size,
-            ))
-            .query(&progenitor_client::QueryParam::new("search", &search))
-            .query(&progenitor_client::QueryParam::new("type", &type_))
+            .query(&QueryParam::new("filter", &filter))
+            .query(&QueryParam::new("item_page", &item_page))
+            .query(&QueryParam::new("item_page_size", &item_page_size))
+            .query(&QueryParam::new("org_page", &org_page))
+            .query(&QueryParam::new("org_page_size", &org_page_size))
+            .query(&QueryParam::new("search", &search))
+            .query(&QueryParam::new("type", &type_))
             .headers(header_map)
             .build()?;
         let info = OperationInfo {
@@ -59786,9 +59148,4 @@ impl Client {
             _ => Err(Error::UnexpectedResponse(response)),
         }
     }
-}
-/// Items consumers will typically use such as the Client.
-pub mod prelude {
-    #[allow(unused_imports)]
-    pub use super::Client;
 }
