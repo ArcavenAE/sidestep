@@ -36,14 +36,6 @@ answer() { printf '{"id":"sub-123","status":"%s"}' "$1"; }
 run() {
   local work out rc=0
   work="$(mktemp -d "$scratch/work.XXXXXX")"
-  mkdir -p "$work/scripts" "$work/tool_1_darwin_arm64" "$work/marvel_1_darwin_arm64"
-  : > "$work/marvel_1_darwin_arm64/marvel"
-  : > "$work/marvel-arm64.pkg"
-  : > "$work/marvel-arm64.dmg"
-  local s
-  for s in create-app create-dmg create-pkg; do
-    printf '#!/usr/bin/env bash\nexit 0\n' > "$work/scripts/$s.sh"
-  done
   : > "$scratch/stapled"
   out="$(cd "$work" && env -i PATH="$scratch/bin:$PATH" STAPLED="$scratch/stapled" \
     STUB_OUT="$2" STUB_RC="$3" VERSION=0.0.0 \
