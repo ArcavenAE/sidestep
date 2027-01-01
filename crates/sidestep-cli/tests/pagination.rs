@@ -46,7 +46,7 @@ fn tempdir(prefix: &str) -> PathBuf {
 }
 
 fn cmd() -> Command {
-    Command::cargo_bin("sidestep").expect("sidestep binary built")
+    keyring_off(Command::cargo_bin("sidestep").expect("sidestep binary built"))
 }
 
 fn scrub_resolution_env(c: &mut Command) {
@@ -318,4 +318,10 @@ async fn pagination_advances_through_all_pages_without_warning() {
         !stderr.contains("results may be incomplete"),
         "a clean end-of-listing (empty cursor) must not warn; stderr was: {stderr:?}"
     );
+}
+
+/// The test binary must never read the developer's own keyring.
+fn keyring_off(mut c: Command) -> Command {
+    c.env("SIDESTEP_KEYRING", "off");
+    c
 }

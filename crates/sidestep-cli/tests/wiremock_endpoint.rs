@@ -72,7 +72,7 @@ fn api_audit_lines(audit_dir: &PathBuf) -> Vec<Value> {
 }
 
 fn cmd() -> Command {
-    Command::cargo_bin("sidestep").expect("sidestep binary built")
+    keyring_off(Command::cargo_bin("sidestep").expect("sidestep binary built"))
 }
 
 /// Common env scrub — wipe owner/customer/config so each test sees a
@@ -875,4 +875,10 @@ fn enrich_fetch_policies_without_owner_names_the_chain() {
     assert!(!out.status.success());
     let stderr = String::from_utf8_lossy(&out.stderr);
     assert!(stderr.contains("SIDESTEP_OWNER"), "chain error: {stderr}");
+}
+
+/// The test binary must never read the developer's own keyring.
+fn keyring_off(mut c: Command) -> Command {
+    c.env("SIDESTEP_KEYRING", "off");
+    c
 }

@@ -20,7 +20,7 @@ fn fixture_path(name: &str) -> String {
 }
 
 fn run_enrich(input: &str, args: &[&str]) -> std::process::Output {
-    let mut cmd = Command::cargo_bin("sidestep").expect("sidestep binary");
+    let mut cmd = keyring_off(Command::cargo_bin("sidestep").expect("sidestep binary"));
     cmd.arg("enrich").args(args);
     cmd.env_remove("SIDESTEP_API_TOKEN");
     cmd.env("SIDESTEP_AUDIT", "off");
@@ -245,7 +245,7 @@ fn enrich_then_filter_then_emit_pipeline() {
     // Triage-shaped pipeline: enrich rules with severity rollup, filter
     // to high+critical, emit markdown. Validates that enriched fields
     // are visible to the filter primitive.
-    let mut enrich = Command::cargo_bin("sidestep").expect("sidestep");
+    let mut enrich = keyring_off(Command::cargo_bin("sidestep").expect("sidestep"));
     enrich.args([
         "enrich",
         "--with",
@@ -270,7 +270,7 @@ fn enrich_then_filter_then_emit_pipeline() {
         String::from_utf8_lossy(&enrich_out.stderr)
     );
 
-    let mut filter = Command::cargo_bin("sidestep").expect("sidestep");
+    let mut filter = keyring_off(Command::cargo_bin("sidestep").expect("sidestep"));
     filter.args([
         "filter",
         "--where",
@@ -302,4 +302,10 @@ fn enrich_then_filter_then_emit_pipeline() {
     assert!(ids.contains(&"rule_004"), "ids: {ids:?}");
     assert!(!ids.contains(&"rule_002"), "ids: {ids:?}");
     assert!(!ids.contains(&"rule_005"), "ids: {ids:?}");
+}
+
+/// The test binary must never read the developer's own keyring.
+fn keyring_off(mut c: Command) -> Command {
+    c.env("SIDESTEP_KEYRING", "off");
+    c
 }

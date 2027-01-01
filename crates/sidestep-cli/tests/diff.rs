@@ -72,7 +72,7 @@ fn run_diff_with_audit(
     let dir = tempdir();
     let prior_path = dir.join("prior.jsonl");
     std::fs::write(&prior_path, prior).unwrap();
-    let mut cmd = Command::cargo_bin("sidestep").expect("sidestep binary");
+    let mut cmd = keyring_off(Command::cargo_bin("sidestep").expect("sidestep binary"));
     cmd.arg("diff").arg("--against").arg(&prior_path).args(args);
     cmd.env_remove("SIDESTEP_API_TOKEN");
     match audit_dir {
@@ -276,7 +276,7 @@ fn bad_arguments_are_refused() {
 
 #[test]
 fn a_missing_prior_file_is_an_error_naming_the_path() {
-    let mut cmd = Command::cargo_bin("sidestep").expect("sidestep binary");
+    let mut cmd = keyring_off(Command::cargo_bin("sidestep").expect("sidestep binary"));
     cmd.args([
         "diff",
         "--on",
@@ -329,4 +329,10 @@ fn emits_one_verb_audit_line_with_keys_and_counts() {
     assert_eq!(o["error_count"], 0);
     assert!(line.get("operation").is_none());
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The test binary must never read the developer's own keyring.
+fn keyring_off(mut c: Command) -> Command {
+    c.env("SIDESTEP_KEYRING", "off");
+    c
 }

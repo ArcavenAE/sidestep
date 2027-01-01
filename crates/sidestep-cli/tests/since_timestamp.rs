@@ -46,7 +46,7 @@ async fn serve(route: &str, body: Value) -> MockServer {
 }
 
 fn list(server: &MockServer, args: &[&str]) -> std::process::Output {
-    let mut c = Command::cargo_bin("sidestep").expect("sidestep binary");
+    let mut c = keyring_off(Command::cargo_bin("sidestep").expect("sidestep binary"));
     c.env_remove("SIDESTEP_OWNER")
         .env_remove("SIDESTEP_CUSTOMER")
         .env_remove("SIDESTEP_CONFIG")
@@ -243,4 +243,10 @@ async fn since_with_limit_still_returns_the_first_n_matches() {
     let server = serve(DETECTIONS, detections()).await;
     let out = list(&server, &["detection", "--since", "8760h", "--limit", "2"]);
     assert_eq!(ids(&out), ["det_new", "det_mid"]);
+}
+
+/// The test binary must never read the developer's own keyring.
+fn keyring_off(mut c: Command) -> Command {
+    c.env("SIDESTEP_KEYRING", "off");
+    c
 }

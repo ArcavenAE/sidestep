@@ -25,7 +25,7 @@ fn tempdir() -> PathBuf {
 }
 
 fn cmd() -> Command {
-    Command::cargo_bin("sidestep").expect("sidestep")
+    keyring_off(Command::cargo_bin("sidestep").expect("sidestep"))
 }
 
 #[test]
@@ -401,4 +401,10 @@ fn list_with_owner_flag_skips_chain_error() {
         !err.contains("no owner resolved"),
         "chain error must not fire when --owner is provided: {err}"
     );
+}
+
+/// The test binary must never read the developer's own keyring.
+fn keyring_off(mut c: Command) -> Command {
+    c.env("SIDESTEP_KEYRING", "off");
+    c
 }

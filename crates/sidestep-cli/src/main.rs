@@ -1085,12 +1085,11 @@ fn run_list(args: ListArgs) -> anyhow::Result<()> {
         for item in items_owned {
             let record = Record::wrap(spec.name, SourceRef::now(op_id, abs_idx), item);
             abs_idx += 1;
-            if let Some(prog) = &since_program {
-                if !cel::evaluate(prog, &record, now, "<--since predicate>")
+            if let Some(prog) = &since_program
+                && !cel::evaluate(prog, &record, now, "<--since predicate>")
                     .map_err(|e| anyhow!("{e}"))?
-                {
-                    continue;
-                }
+            {
+                continue;
             }
             if hold {
                 held.push(record);

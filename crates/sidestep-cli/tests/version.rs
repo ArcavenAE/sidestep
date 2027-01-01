@@ -4,8 +4,7 @@ use assert_cmd::Command;
 
 #[test]
 fn version_carries_build_id() {
-    let out = Command::cargo_bin("sidestep")
-        .expect("sidestep")
+    let out = keyring_off(Command::cargo_bin("sidestep").expect("sidestep"))
         .arg("--version")
         .output()
         .unwrap();
@@ -20,4 +19,10 @@ fn version_carries_build_id() {
         "version output missing build id: {text:?}"
     );
     assert!(!sidestep_sdk::BUILD_ID.is_empty());
+}
+
+/// The test binary must never read the developer's own keyring.
+fn keyring_off(mut c: Command) -> Command {
+    c.env("SIDESTEP_KEYRING", "off");
+    c
 }

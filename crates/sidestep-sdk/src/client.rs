@@ -252,10 +252,10 @@ impl Client {
         }
 
         // Body for write methods
-        if op.has_body {
-            if let Some(body) = params.get("body") {
-                req = req.json(body);
-            }
+        if op.has_body
+            && let Some(body) = params.get("body")
+        {
+            req = req.json(body);
         }
 
         let response = req
