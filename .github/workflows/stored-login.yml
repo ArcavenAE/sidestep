@@ -48,6 +48,11 @@ jobs:
           git worktree add ../old "$OLD_SHA"
           cargo build --locked -p sidestep-cli --manifest-path ../old/Cargo.toml --target-dir "$RUNNER_TEMP/old"
           cargo build --locked -p sidestep-cli
+      - name: Build a second, different copy of the earlier release (macOS control)
+        if: runner.os == 'macOS'
+        run: |
+          CARGO_PROFILE_DEV_OPT_LEVEL=1 cargo build --locked -p sidestep-cli \
+            --manifest-path ../old/Cargo.toml --target-dir "$RUNNER_TEMP/old-again"
       - name: Sign both builds with one throwaway identity (macOS)
         if: runner.os == 'macOS'
         timeout-minutes: 3
@@ -67,7 +72,7 @@ jobs:
           security import "$d/id.p12" -k ci-sign.keychain -P made-up -T /usr/bin/codesign
           security set-key-partition-list -S apple-tool:,apple: -s -k made-up ci-sign.keychain >/dev/null
           security list-keychains -d user -s ci-sign.keychain login.keychain
-          for bin in "$RUNNER_TEMP/old/debug/sidestep" target/debug/sidestep; do
+          for bin in "$RUNNER_TEMP/old/debug/sidestep" "$RUNNER_TEMP/old-again/debug/sidestep" target/debug/sidestep; do
             codesign --force --sign sidestep-ci --identifier com.arcavenae.sidestep "$bin"
             codesign --display --requirements - "$bin"
           done
@@ -82,5 +87,7 @@ jobs:
             scripts/prove-stored-login.sh "$RUNNER_TEMP/old/debug/sidestep" target/debug/sidestep'
       - name: Read a made-up login stored by the earlier build (macOS)
         if: runner.os == 'macOS'
-        timeout-minutes: 5
-        run: scripts/prove-stored-login.sh "$RUNNER_TEMP/old/debug/sidestep" target/debug/sidestep
+        timeout-minutes: 8
+        run: |
+          scripts/prove-stored-login.sh "$RUNNER_TEMP/old/debug/sidestep" target/debug/sidestep \
+            "$RUNNER_TEMP/old-again/debug/sidestep"
