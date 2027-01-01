@@ -16,7 +16,7 @@ serves a future MCP surface.
 
 ## Build / Run / Test
 
-Requires: Rust 1.85+ (Edition 2024), `just`, nightly rustfmt.
+Requires: Rust 1.89+ (Edition 2024), `just`, nightly rustfmt.
 
 ```sh
 just build              # cargo build --workspace
@@ -45,7 +45,7 @@ pagination, and redaction live in the SDK so both consumers inherit them.
 
 ## Conventions
 
-- **Language:** Rust, edition 2024, MSRV 1.85.
+- **Language:** Rust, edition 2024, MSRV 1.89.
 - **No unsafe:** `#![forbid(unsafe_code)]` everywhere.
 - **Generated code:** `sidestep-api` is rebuilt from `spec/`; do not hand-edit.
 - **Auth:** delegate via env (`SIDESTEP_API_TOKEN`) → keyring → config file.
