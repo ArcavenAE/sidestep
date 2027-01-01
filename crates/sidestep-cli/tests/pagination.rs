@@ -19,11 +19,11 @@
 //! `Mock`s, the `sidestep` CLI run via `assert_cmd` with
 //! `SIDESTEP_BASE_URL` pointed at the mock. Fixtures are synthetic.
 
+mod common;
+
 use std::path::PathBuf;
-use std::process::Command;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use assert_cmd::cargo::CommandCargoExt;
 use serde_json::{Value, json};
 use wiremock::matchers::{method, path, query_param};
 use wiremock::{Mock, MockServer, ResponseTemplate};
@@ -45,11 +45,11 @@ fn tempdir(prefix: &str) -> PathBuf {
     dir
 }
 
-fn cmd() -> Command {
-    Command::cargo_bin("sidestep").expect("sidestep binary built")
+fn cmd() -> std::process::Command {
+    common::sidestep_std()
 }
 
-fn scrub_resolution_env(c: &mut Command) {
+fn scrub_resolution_env(c: &mut std::process::Command) {
     c.env_remove("SIDESTEP_OWNER");
     c.env_remove("SIDESTEP_CUSTOMER");
     c.env_remove("SIDESTEP_CONFIG");

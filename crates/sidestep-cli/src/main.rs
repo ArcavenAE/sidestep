@@ -877,6 +877,16 @@ fn auth_login(args: AuthLoginArgs) -> anyhow::Result<()> {
     Ok(())
 }
 
+/// The switch note for a signed-in status line. A token from the environment
+/// wins over the keyring anyway, so the switch changed nothing there.
+fn note_unless_env(from_env: bool) -> &'static str {
+    if from_env {
+        ""
+    } else {
+        auth::keyring_off_note()
+    }
+}
+
 fn auth_status() -> anyhow::Result<()> {
     let mut authenticated = false;
     let mut stdout = std::io::stdout().lock();
@@ -886,9 +896,10 @@ fn auth_status() -> anyhow::Result<()> {
             // Never print the token. Length + source is the contract.
             writeln!(
                 stdout,
-                "token:    authenticated (source: {}, length: {} bytes)",
+                "token:    authenticated (source: {}, length: {} bytes){}",
                 resolved.source.as_str(),
-                resolved.token.len()
+                resolved.token.len(),
+                note_unless_env(resolved.source == auth::TokenSource::Env)
             )?;
         }
         Err(e) => {
@@ -1085,12 +1096,11 @@ fn run_list(args: ListArgs) -> anyhow::Result<()> {
         for item in items_owned {
             let record = Record::wrap(spec.name, SourceRef::now(op_id, abs_idx), item);
             abs_idx += 1;
-            if let Some(prog) = &since_program {
-                if !cel::evaluate(prog, &record, now, "<--since predicate>")
+            if let Some(prog) = &since_program
+                && !cel::evaluate(prog, &record, now, "<--since predicate>")
                     .map_err(|e| anyhow!("{e}"))?
-                {
-                    continue;
-                }
+            {
+                continue;
             }
             if hold {
                 held.push(record);

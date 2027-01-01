@@ -15,11 +15,11 @@
 //! on `MockServer::drop` — failure to match raises a panic with the
 //! actual requests received.
 
+mod common;
+
 use std::path::PathBuf;
-use std::process::Command;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use assert_cmd::cargo::CommandCargoExt;
 use serde_json::{Value, json};
 use wiremock::matchers::{header, method, path, query_param};
 use wiremock::{Mock, MockServer, ResponseTemplate};
@@ -71,13 +71,13 @@ fn api_audit_lines(audit_dir: &PathBuf) -> Vec<Value> {
         .collect()
 }
 
-fn cmd() -> Command {
-    Command::cargo_bin("sidestep").expect("sidestep binary built")
+fn cmd() -> std::process::Command {
+    common::sidestep_std()
 }
 
 /// Common env scrub — wipe owner/customer/config so each test sees a
 /// clean slate.
-fn scrub_resolution_env(c: &mut Command) {
+fn scrub_resolution_env(c: &mut std::process::Command) {
     c.env_remove("SIDESTEP_OWNER");
     c.env_remove("SIDESTEP_CUSTOMER");
     c.env_remove("SIDESTEP_CONFIG");

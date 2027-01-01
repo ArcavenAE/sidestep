@@ -5,10 +5,10 @@
 //! semantic that Track B's shell asserts validate is also enforced
 //! via the Rust binary.
 
-use std::io::Write;
-use std::process::{Command, Stdio};
+mod common;
 
-use assert_cmd::cargo::CommandCargoExt;
+use std::io::Write;
+use std::process::Stdio;
 
 fn fixture(name: &str) -> String {
     let path = format!("../../examples/fixtures/{name}.jsonl");
@@ -20,7 +20,7 @@ fn fixture_path(name: &str) -> String {
 }
 
 fn run_enrich(input: &str, args: &[&str]) -> std::process::Output {
-    let mut cmd = Command::cargo_bin("sidestep").expect("sidestep binary");
+    let mut cmd = common::sidestep_std();
     cmd.arg("enrich").args(args);
     cmd.env_remove("SIDESTEP_API_TOKEN");
     cmd.env("SIDESTEP_AUDIT", "off");
@@ -245,7 +245,7 @@ fn enrich_then_filter_then_emit_pipeline() {
     // Triage-shaped pipeline: enrich rules with severity rollup, filter
     // to high+critical, emit markdown. Validates that enriched fields
     // are visible to the filter primitive.
-    let mut enrich = Command::cargo_bin("sidestep").expect("sidestep");
+    let mut enrich = common::sidestep_std();
     enrich.args([
         "enrich",
         "--with",
@@ -270,7 +270,7 @@ fn enrich_then_filter_then_emit_pipeline() {
         String::from_utf8_lossy(&enrich_out.stderr)
     );
 
-    let mut filter = Command::cargo_bin("sidestep").expect("sidestep");
+    let mut filter = common::sidestep_std();
     filter.args([
         "filter",
         "--where",

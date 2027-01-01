@@ -62,17 +62,6 @@ db-urls = ["https://github.com/rustsec/advisory-db"]
 # RUSTSEC-2024-0436 (paste, via cel-interpreter 0.10) was ignored here
 # until the cel 0.13 upgrade dropped paste from the tree entirely.
 ignore = [
-    # zvariant, zbus_names and zvariant_derive are unmaintained as standalone
-    # crates per RUSTSEC-2026-0370, 0371 and 0372 (patched = []); zbus 6
-    # absorbed them. All three come through keyring 4.2.0,
-    # zbus-secret-service-keyring-store 1.0.1, secret-service 5.2.0 and
-    # zbus 5.19.1. Store 2.0.0 and secret-service 6.0.0 use zbus 6. keyring
-    # 4.2.0 still requires store ^1; 5.0.0-alpha.2 requires store ^2. The ways
-    # out are a stable keyring 5, or replacing the keyring crate with
-    # keyring-core and stores. Re-check 2027-01-23.
-    { id = "RUSTSEC-2026-0370", reason = "zvariant unmaintained, no patched release; comes through keyring 4.2.0, zbus-secret-service-keyring-store 1.0.1, secret-service 5.2.0 and zbus 5.19.1; store 2.0.0 and secret-service 6.0.0 use zbus 6; keyring 4.2.0 requires store ^1 and 5.0.0-alpha.2 requires store ^2, so the way out is a stable keyring 5 or replacing the keyring crate with keyring-core and stores; re-check 2027-01-23" },
-    { id = "RUSTSEC-2026-0371", reason = "zbus_names unmaintained, no patched release; comes through keyring 4.2.0, zbus-secret-service-keyring-store 1.0.1, secret-service 5.2.0 and zbus 5.19.1; store 2.0.0 and secret-service 6.0.0 use zbus 6; keyring 4.2.0 requires store ^1 and 5.0.0-alpha.2 requires store ^2, so the way out is a stable keyring 5 or replacing the keyring crate with keyring-core and stores; re-check 2027-01-23" },
-    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive unmaintained, no patched release; comes through keyring 4.2.0, zbus-secret-service-keyring-store 1.0.1, secret-service 5.2.0 and zbus 5.19.1; store 2.0.0 and secret-service 6.0.0 use zbus 6; keyring 4.2.0 requires store ^1 and 5.0.0-alpha.2 requires store ^2, so the way out is a stable keyring 5 or replacing the keyring crate with keyring-core and stores; re-check 2027-01-23" },
     # unsafe-libyaml 0.2.11 is unmaintained per RUSTSEC-2024-0449 (patched = []).
     # It comes from serde_yaml 0.9.34+deprecated, which sidestep-sdk, xtask and
     # progenitor-macro 0.15.1 pull. progenitor-macro 0.17.1, the latest release,

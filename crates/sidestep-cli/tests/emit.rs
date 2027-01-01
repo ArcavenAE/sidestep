@@ -4,9 +4,7 @@
 //! v0.1 stream contract round-trips cleanly through `--format jsonl` and
 //! that `--format md` yields a markdown table with the expected columns.
 
-use std::process::Command;
-
-use assert_cmd::cargo::CommandCargoExt;
+mod common;
 
 const DETECTION_LINE: &str = r#"{"_kind":"detection","_source":{"operation_id":"get_github_owner_actions_detections","response_index":0,"fetched_at":"2026-04-30T10:00:00Z"},"id":"det_001","severity":"critical","status":"open","created_at":"2026-04-29T14:23:11Z","timestamp":"1777472591"}"#;
 
@@ -15,7 +13,7 @@ const RULE_LINE: &str = r#"{"_kind":"rule","_source":{"operation_id":"get_github
 #[test]
 fn emit_jsonl_passes_records_through() {
     let input = format!("{DETECTION_LINE}\n{RULE_LINE}\n");
-    let mut cmd = Command::cargo_bin("sidestep").expect("sidestep binary");
+    let mut cmd = common::sidestep_std();
     cmd.args(["emit", "--format", "jsonl"]);
     cmd.stdin(std::process::Stdio::piped());
     cmd.stdout(std::process::Stdio::piped());
@@ -44,7 +42,7 @@ fn emit_jsonl_passes_records_through() {
 #[test]
 fn emit_md_renders_a_markdown_table() {
     let input = format!("{DETECTION_LINE}\n{RULE_LINE}\n");
-    let mut cmd = Command::cargo_bin("sidestep").expect("sidestep binary");
+    let mut cmd = common::sidestep_std();
     cmd.args(["emit", "--format", "md"]);
     cmd.stdin(std::process::Stdio::piped());
     cmd.stdout(std::process::Stdio::piped());
@@ -78,7 +76,7 @@ fn emit_md_renders_a_markdown_table() {
 
 #[test]
 fn emit_passes_through_empty_input() {
-    let mut cmd = Command::cargo_bin("sidestep").expect("sidestep binary");
+    let mut cmd = common::sidestep_std();
     cmd.args(["emit", "--format", "jsonl"]);
     cmd.stdin(std::process::Stdio::piped());
     cmd.stdout(std::process::Stdio::piped());
@@ -91,7 +89,7 @@ fn emit_passes_through_empty_input() {
 
 #[test]
 fn list_rejects_unknown_kind() {
-    let mut cmd = Command::cargo_bin("sidestep").expect("sidestep binary");
+    let mut cmd = common::sidestep_std();
     cmd.args(["list", "definitelyNotAKind"]);
     let out = cmd.output().expect("output");
     assert!(!out.status.success());
@@ -103,7 +101,7 @@ fn list_rejects_unknown_kind() {
 #[test]
 fn list_rejects_kind_with_no_endpoint() {
     // `repo` has no list endpoint in v0.1.
-    let mut cmd = Command::cargo_bin("sidestep").expect("sidestep binary");
+    let mut cmd = common::sidestep_std();
     // Ensure we don't actually try to hit the network: SIDESTEP_API_TOKEN
     // is unset by default in `cargo test`. We expect the kind check to
     // fire BEFORE the auth resolver runs.

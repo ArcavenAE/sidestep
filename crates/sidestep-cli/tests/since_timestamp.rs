@@ -11,10 +11,10 @@
 //! A filter that cannot be evaluated must fail the command. It must never
 //! read as an empty list: an empty result is what a caller trusts.
 
-use std::process::Command;
+mod common;
+
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use assert_cmd::cargo::CommandCargoExt;
 use serde_json::{Value, json};
 use wiremock::matchers::{method, path, query_param, query_param_is_missing};
 use wiremock::{Mock, MockServer, ResponseTemplate};
@@ -46,7 +46,7 @@ async fn serve(route: &str, body: Value) -> MockServer {
 }
 
 fn list(server: &MockServer, args: &[&str]) -> std::process::Output {
-    let mut c = Command::cargo_bin("sidestep").expect("sidestep binary");
+    let mut c = common::sidestep_std();
     c.env_remove("SIDESTEP_OWNER")
         .env_remove("SIDESTEP_CUSTOMER")
         .env_remove("SIDESTEP_CONFIG")

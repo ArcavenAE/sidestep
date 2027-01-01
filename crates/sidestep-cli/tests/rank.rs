@@ -4,12 +4,12 @@
 //! the same input and the same keys give the same output. All inputs
 //! are the synthetic spine fixtures or inline synthetic records.
 
+mod common;
+
 use std::io::Write;
 use std::path::PathBuf;
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 use std::sync::atomic::{AtomicU64, Ordering};
-
-use assert_cmd::cargo::CommandCargoExt;
 
 fn fixture(name: &str) -> String {
     let path = format!("../../examples/fixtures/{name}.jsonl");
@@ -25,7 +25,7 @@ fn run_rank_with_audit(
     args: &[&str],
     audit_dir: Option<&PathBuf>,
 ) -> std::process::Output {
-    let mut cmd = Command::cargo_bin("sidestep").expect("sidestep binary");
+    let mut cmd = common::sidestep_std();
     cmd.arg("rank").args(args);
     cmd.env_remove("SIDESTEP_API_TOKEN");
     match audit_dir {

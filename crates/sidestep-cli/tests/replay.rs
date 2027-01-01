@@ -5,12 +5,12 @@
 //! not the records: the trail stores no payloads. All trail files here
 //! are hand-written synthetic spans in a per-test directory.
 
+mod common;
+
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 use std::sync::atomic::{AtomicU64, Ordering};
-
-use assert_cmd::cargo::CommandCargoExt;
 
 const T1: &str = "01900000-0000-7000-8000-000000000001";
 const T2: &str = "01900000-0000-7000-8000-000000000002";
@@ -93,7 +93,7 @@ fn trail() -> PathBuf {
 }
 
 fn run_replay(trail: &Path, args: &[&str], audit: bool) -> std::process::Output {
-    let mut cmd = Command::cargo_bin("sidestep").expect("sidestep binary");
+    let mut cmd = common::sidestep_std();
     cmd.arg("replay").args(args);
     cmd.env_remove("SIDESTEP_API_TOKEN");
     cmd.env("SIDESTEP_AUDIT_DIR", trail);
@@ -181,7 +181,7 @@ fn replay_returns_shapes_and_no_records() {
 fn the_output_composes_with_the_other_stream_verbs() {
     let dir = trail();
     let replay = run_replay(&dir, &[T1], false);
-    let mut cmd = Command::cargo_bin("sidestep").expect("sidestep binary");
+    let mut cmd = common::sidestep_std();
     cmd.args(["rank", "--by", "response.items_returned"]);
     cmd.env("SIDESTEP_AUDIT", "off");
     cmd.stdin(Stdio::piped())
@@ -232,8 +232,7 @@ fn odd_trace_ids_are_refused_before_any_read() {
 
 #[test]
 fn help_says_what_replay_does_not_return() {
-    let out = Command::cargo_bin("sidestep")
-        .unwrap()
+    let out = common::sidestep_std()
         .args(["replay", "--help"])
         .output()
         .unwrap();
@@ -253,10 +252,10 @@ fn emits_one_verb_audit_line_with_the_trace_and_the_counts() {
     let mut own = Vec::new();
     for entry in std::fs::read_dir(&dir).unwrap().flatten() {
         for l in std::fs::read_to_string(entry.path()).unwrap().lines() {
-            if let Ok(v) = serde_json::from_str::<serde_json::Value>(l) {
-                if v["verb_phase"] == "replay" {
-                    own.push(v);
-                }
+            if let Ok(v) = serde_json::from_str::<serde_json::Value>(l)
+                && v["verb_phase"] == "replay"
+            {
+                own.push(v);
             }
         }
     }

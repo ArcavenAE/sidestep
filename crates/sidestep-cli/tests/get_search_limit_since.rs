@@ -4,12 +4,10 @@
 //! network. Live-API tests will land alongside an SDK base-URL override
 //! in a later slice.
 
-use std::process::Command;
-
-use assert_cmd::cargo::CommandCargoExt;
+mod common;
 
 fn run(args: &[&str]) -> std::process::Output {
-    let mut cmd = Command::cargo_bin("sidestep").expect("sidestep binary");
+    let mut cmd = common::sidestep_std();
     cmd.args(args);
     // Block the auth resolver from accidentally finding a real token.
     cmd.env_remove("SIDESTEP_API_TOKEN");

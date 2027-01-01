@@ -19,6 +19,7 @@ pub const TOKEN_ENV: &str = "SIDESTEP_API_TOKEN";
 pub const OWNER_ENV: &str = "SIDESTEP_OWNER";
 pub const CUSTOMER_ENV: &str = "SIDESTEP_CUSTOMER";
 pub const CONFIG_ENV: &str = "SIDESTEP_CONFIG";
+pub const KEYRING_ENV: &str = "SIDESTEP_KEYRING";
 pub const KEYRING_SERVICE: &str = "sidestep";
 pub const KEYRING_USER: &str = "default";
 
@@ -82,13 +83,22 @@ pub struct ResolvedParam {
 /// A malformed config file IS fatal: silent failure here would mask a
 /// real auth misconfiguration.
 pub fn resolve() -> Result<ResolvedToken> {
-    if let Ok(t) = std::env::var(TOKEN_ENV) {
-        if !t.is_empty() {
-            return Ok(ResolvedToken {
-                token: t,
-                source: TokenSource::Env,
-            });
-        }
+    resolve_with(std::env::var(TOKEN_ENV).ok(), read_config_token)
+}
+
+/// `resolve` with its two outside inputs passed in, so a test reads neither
+/// the caller's environment nor their config file.
+fn resolve_with(
+    env_token: Option<String>,
+    config_token: impl FnOnce() -> Result<Option<String>>,
+) -> Result<ResolvedToken> {
+    if let Some(t) = env_token
+        && !t.is_empty()
+    {
+        return Ok(ResolvedToken {
+            token: t,
+            source: TokenSource::Env,
+        });
     }
     if let Some(t) = read_keyring() {
         return Ok(ResolvedToken {
@@ -96,20 +106,21 @@ pub fn resolve() -> Result<ResolvedToken> {
             source: TokenSource::Keyring,
         });
     }
-    if let Some(t) = read_config_token()? {
+    if let Some(t) = config_token()? {
         return Ok(ResolvedToken {
             token: t,
             source: TokenSource::Config,
         });
     }
     Err(SidestepError::Auth(format!(
-        "no token found. Set {TOKEN_ENV}=<bearer-token>, run \
-         `sidestep auth login --token <bearer-token>` to store one in \
-         the platform keyring, or write `[auth] token = \"<value>\"` \
-         to {}.",
+        "no token found. If you signed in before, sign in again with \
+         `sidestep auth login --token <bearer-token>`, which stores it in \
+         the platform keyring. Or set {TOKEN_ENV}=<bearer-token>, or write \
+         `[auth] token = \"<value>\"` to {}.{}",
         config_path()
             .map(|p| p.display().to_string())
-            .unwrap_or_else(|| "~/.config/sidestep/config.toml".into())
+            .unwrap_or_else(|| "~/.config/sidestep/config.toml".into()),
+        keyring_off_note()
     )))
 }
 
@@ -158,24 +169,65 @@ fn resolve_param(
             }));
         }
     }
-    if let Some(cfg) = read_config()? {
-        if let Some(v) = from_config(&cfg) {
-            let trimmed = v.trim();
-            if !trimmed.is_empty() {
-                return Ok(Some(ResolvedParam {
-                    value: trimmed.to_string(),
-                    source: ParamSource::Config,
-                }));
-            }
+    if let Some(cfg) = read_config()?
+        && let Some(v) = from_config(&cfg)
+    {
+        let trimmed = v.trim();
+        if !trimmed.is_empty() {
+            return Ok(Some(ResolvedParam {
+                value: trimmed.to_string(),
+                source: ParamSource::Config,
+            }));
         }
     }
     Ok(None)
 }
 
+/// `SIDESTEP_KEYRING=off` leaves the platform keyring alone: nothing is read,
+/// written or deleted. Tests set it so they never touch a developer's keyring.
+/// Said wherever the switch changes what the user sees; empty when it is not set.
+pub fn keyring_off_note() -> &'static str {
+    if keyring_disabled() {
+        " (keyring not read: SIDESTEP_KEYRING=off)"
+    } else {
+        ""
+    }
+}
+
+fn keyring_disabled() -> bool {
+    std::env::var(KEYRING_ENV).is_ok_and(|v| v.trim().eq_ignore_ascii_case("off"))
+}
+
+/// Set the platform's credential store as the default, once. A store that is
+/// already set (a test's stand-in) is kept.
+fn ensure_store() -> keyring_core::Result<()> {
+    if keyring_core::get_default_store().is_some() {
+        return Ok(());
+    }
+    #[cfg(target_os = "macos")]
+    keyring_core::set_default_store(apple_native_keyring_store::keychain::Store::new()?);
+    #[cfg(target_os = "windows")]
+    keyring_core::set_default_store(windows_native_keyring_store::Store::new()?);
+    #[cfg(all(unix, not(target_os = "macos")))]
+    keyring_core::set_default_store(zbus_secret_service_keyring_store::Store::new()?);
+    Ok(())
+}
+
+/// The one keyring item: the same service and account as earlier releases.
+fn keyring_entry() -> keyring_core::Result<keyring_core::Entry> {
+    if keyring_disabled() {
+        return Err(keyring_core::Error::NotSupportedByStore(format!(
+            "the keyring is switched off by {KEYRING_ENV}=off"
+        )));
+    }
+    ensure_store()?;
+    keyring_core::Entry::new(KEYRING_SERVICE, KEYRING_USER)
+}
+
 /// Read the token from the platform keyring. Returns `None` for both
 /// "no entry" and "backend unavailable" — both mean "fall through."
 pub fn read_keyring() -> Option<String> {
-    let entry = keyring::Entry::new(KEYRING_SERVICE, KEYRING_USER).ok()?;
+    let entry = keyring_entry().ok()?;
     entry.get_password().ok()
 }
 
@@ -184,8 +236,7 @@ pub fn store_keyring(token: &str) -> Result<()> {
     if token.is_empty() {
         return Err(SidestepError::Auth("token must not be empty".into()));
     }
-    let entry = keyring::Entry::new(KEYRING_SERVICE, KEYRING_USER)
-        .map_err(|e| SidestepError::Auth(format!("keyring open: {e}")))?;
+    let entry = keyring_entry().map_err(|e| SidestepError::Auth(format!("keyring open: {e}")))?;
     entry
         .set_password(token)
         .map_err(|e| SidestepError::Auth(format!("keyring write: {e}")))?;
@@ -195,11 +246,10 @@ pub fn store_keyring(token: &str) -> Result<()> {
 /// Delete the keyring entry. Returns `Ok(false)` if there was nothing to
 /// delete — that is not an error.
 pub fn delete_keyring() -> Result<bool> {
-    let entry = keyring::Entry::new(KEYRING_SERVICE, KEYRING_USER)
-        .map_err(|e| SidestepError::Auth(format!("keyring open: {e}")))?;
+    let entry = keyring_entry().map_err(|e| SidestepError::Auth(format!("keyring open: {e}")))?;
     match entry.delete_credential() {
         Ok(()) => Ok(true),
-        Err(keyring::Error::NoEntry) => Ok(false),
+        Err(keyring_core::Error::NoEntry) => Ok(false),
         Err(e) => Err(SidestepError::Auth(format!("keyring delete: {e}"))),
     }
 }
@@ -248,10 +298,10 @@ impl DefaultConfig {
 /// the XDG config dir + `sidestep/config.toml` is used. Returns `None`
 /// only when neither override nor a home directory is discoverable.
 pub fn config_path() -> Option<PathBuf> {
-    if let Ok(p) = std::env::var(CONFIG_ENV) {
-        if !p.is_empty() {
-            return Some(PathBuf::from(p));
-        }
+    if let Ok(p) = std::env::var(CONFIG_ENV)
+        && !p.is_empty()
+    {
+        return Some(PathBuf::from(p));
     }
     dirs::config_dir().map(|d| d.join("sidestep").join("config.toml"))
 }
@@ -311,6 +361,33 @@ pub fn write_config(mutate: impl FnOnce(&mut Config)) -> Result<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // One test, because the default store is shared by the whole process. The
+    // store is a stand-in in memory: no real keyring is opened.
+    #[test]
+    fn the_stored_login_reads_and_a_missing_or_locked_one_says_sign_in_again() {
+        keyring_core::set_default_store(keyring_core::mock::Store::new().expect("stand-in"));
+        let resolve = || resolve_with(None, || Ok(None));
+
+        // Service and account are what earlier releases wrote.
+        let item = keyring_core::Entry::new("sidestep", "default").expect("item");
+        item.set_password("made-up-token").expect("write");
+        let found = resolve().expect("found");
+        assert_eq!(found.source, TokenSource::Keyring);
+        assert_eq!(found.token, "made-up-token");
+
+        let locked = item
+            .as_any()
+            .downcast_ref::<keyring_core::mock::Cred>()
+            .expect("stand-in item");
+        locked.set_error(keyring_core::Error::NoStorageAccess("locked".into()));
+        let message = resolve().expect_err("locked").to_string();
+        assert!(message.contains("sign in again"), "locked: {message}");
+
+        item.delete_credential().expect("delete");
+        let message = resolve().expect_err("missing").to_string();
+        assert!(message.contains("sign in again"), "missing: {message}");
+    }
 
     #[test]
     fn token_source_as_str_is_stable() {

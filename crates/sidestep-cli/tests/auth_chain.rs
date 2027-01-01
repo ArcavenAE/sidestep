@@ -3,11 +3,11 @@
 //! per-test tempdir + `SIDESTEP_CONFIG` so the user's real config is
 //! never touched.
 
-use std::path::PathBuf;
-use std::process::{Command, Stdio};
-use std::sync::atomic::{AtomicU64, Ordering};
+mod common;
 
-use assert_cmd::cargo::CommandCargoExt;
+use std::path::PathBuf;
+use std::process::Stdio;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 static TEMPDIR_COUNTER: AtomicU64 = AtomicU64::new(0);
 
@@ -24,8 +24,8 @@ fn tempdir() -> PathBuf {
     dir
 }
 
-fn cmd() -> Command {
-    Command::cargo_bin("sidestep").expect("sidestep")
+fn cmd() -> std::process::Command {
+    common::sidestep_std()
 }
 
 #[test]

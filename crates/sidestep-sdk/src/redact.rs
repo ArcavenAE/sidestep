@@ -36,12 +36,12 @@ pub fn redact_argv(argv: &[String]) -> Vec<String> {
     let mut i = 0;
     while i < argv.len() {
         let arg = &argv[i];
-        if let Some((flag, _)) = arg.split_once('=') {
-            if SENSITIVE_FLAG_NAMES.iter().any(|f| f == &flag) {
-                out.push(format!("{flag}=***"));
-                i += 1;
-                continue;
-            }
+        if let Some((flag, _)) = arg.split_once('=')
+            && SENSITIVE_FLAG_NAMES.iter().any(|f| f == &flag)
+        {
+            out.push(format!("{flag}=***"));
+            i += 1;
+            continue;
         }
         if SENSITIVE_FLAG_NAMES.iter().any(|f| f == arg) {
             out.push(arg.clone());

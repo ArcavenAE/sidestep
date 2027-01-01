@@ -24,7 +24,7 @@ thiserror.workspace = true
 tracing.workspace = true
 tokio.workspace = true
 reqwest.workspace = true
-keyring.workspace = true
+keyring-core.workspace = true
 dirs.workspace = true
 figment.workspace = true
 toml.workspace = true
@@ -32,6 +32,16 @@ openapiv3.workspace = true
 sha2.workspace = true
 urlencoding.workspace = true
 cel-interpreter.workspace = true
+
+# The platform stores the `keyring` crate chose by default, named directly.
+[target.'cfg(target_os = "macos")'.dependencies]
+apple-native-keyring-store.workspace = true
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-native-keyring-store.workspace = true
+
+[target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
+zbus-secret-service-keyring-store.workspace = true
 
 [dev-dependencies]
 wiremock.workspace = true

@@ -6,12 +6,12 @@
 //! prior), `removed` (in prior, not in current) or `unchanged`. All
 //! inputs are the synthetic spine fixtures or inline synthetic records.
 
+mod common;
+
 use std::io::Write;
 use std::path::PathBuf;
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 use std::sync::atomic::{AtomicU64, Ordering};
-
-use assert_cmd::cargo::CommandCargoExt;
 
 fn fixture(name: &str) -> String {
     let path = format!("../../examples/fixtures/{name}.jsonl");
@@ -72,7 +72,7 @@ fn run_diff_with_audit(
     let dir = tempdir();
     let prior_path = dir.join("prior.jsonl");
     std::fs::write(&prior_path, prior).unwrap();
-    let mut cmd = Command::cargo_bin("sidestep").expect("sidestep binary");
+    let mut cmd = common::sidestep_std();
     cmd.arg("diff").arg("--against").arg(&prior_path).args(args);
     cmd.env_remove("SIDESTEP_API_TOKEN");
     match audit_dir {
@@ -276,7 +276,7 @@ fn bad_arguments_are_refused() {
 
 #[test]
 fn a_missing_prior_file_is_an_error_naming_the_path() {
-    let mut cmd = Command::cargo_bin("sidestep").expect("sidestep binary");
+    let mut cmd = common::sidestep_std();
     cmd.args([
         "diff",
         "--on",
