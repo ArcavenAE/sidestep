@@ -116,10 +116,11 @@ fn resolve_with(
         "no token found. If you signed in before, sign in again with \
          `sidestep auth login --token <bearer-token>`, which stores it in \
          the platform keyring. Or set {TOKEN_ENV}=<bearer-token>, or write \
-         `[auth] token = \"<value>\"` to {}.",
+         `[auth] token = \"<value>\"` to {}.{}",
         config_path()
             .map(|p| p.display().to_string())
-            .unwrap_or_else(|| "~/.config/sidestep/config.toml".into())
+            .unwrap_or_else(|| "~/.config/sidestep/config.toml".into()),
+        keyring_off_note()
     )))
 }
 
@@ -184,6 +185,15 @@ fn resolve_param(
 
 /// `SIDESTEP_KEYRING=off` leaves the platform keyring alone: nothing is read,
 /// written or deleted. Tests set it so they never touch a developer's keyring.
+/// Said wherever the switch changes what the user sees; empty when it is not set.
+pub fn keyring_off_note() -> &'static str {
+    if keyring_disabled() {
+        " (keyring not read: SIDESTEP_KEYRING=off)"
+    } else {
+        ""
+    }
+}
+
 fn keyring_disabled() -> bool {
     std::env::var(KEYRING_ENV).is_ok_and(|v| v.trim().eq_ignore_ascii_case("off"))
 }
