@@ -3,11 +3,11 @@
 //! per-test tempdir + `SIDESTEP_CONFIG` so the user's real config is
 //! never touched.
 
-use std::path::PathBuf;
-use std::process::{Command, Stdio};
-use std::sync::atomic::{AtomicU64, Ordering};
+mod common;
 
-use assert_cmd::cargo::CommandCargoExt;
+use std::path::PathBuf;
+use std::process::Stdio;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 static TEMPDIR_COUNTER: AtomicU64 = AtomicU64::new(0);
 
@@ -24,8 +24,8 @@ fn tempdir() -> PathBuf {
     dir
 }
 
-fn cmd() -> Command {
-    keyring_off(Command::cargo_bin("sidestep").expect("sidestep"))
+fn cmd() -> std::process::Command {
+    common::sidestep_std()
 }
 
 #[test]
@@ -401,10 +401,4 @@ fn list_with_owner_flag_skips_chain_error() {
         !err.contains("no owner resolved"),
         "chain error must not fire when --owner is provided: {err}"
     );
-}
-
-/// The test binary must never read the developer's own keyring.
-fn keyring_off(mut c: Command) -> Command {
-    c.env("SIDESTEP_KEYRING", "off");
-    c
 }

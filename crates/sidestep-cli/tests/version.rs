@@ -1,13 +1,10 @@
 //! `--version` build-identity smoke tests (aae-orc-c714).
 
-use assert_cmd::Command;
+mod common;
 
 #[test]
 fn version_carries_build_id() {
-    let out = keyring_off(Command::cargo_bin("sidestep").expect("sidestep"))
-        .arg("--version")
-        .output()
-        .unwrap();
+    let out = common::sidestep().arg("--version").output().unwrap();
     assert!(out.status.success());
     let text = String::from_utf8(out.stdout).unwrap();
     // "<name> <semver> (<build-id>)" — build id is parenthesized and
@@ -19,10 +16,4 @@ fn version_carries_build_id() {
         "version output missing build id: {text:?}"
     );
     assert!(!sidestep_sdk::BUILD_ID.is_empty());
-}
-
-/// The test binary must never read the developer's own keyring.
-fn keyring_off(mut c: Command) -> Command {
-    c.env("SIDESTEP_KEYRING", "off");
-    c
 }

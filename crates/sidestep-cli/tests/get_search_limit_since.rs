@@ -4,12 +4,10 @@
 //! network. Live-API tests will land alongside an SDK base-URL override
 //! in a later slice.
 
-use std::process::Command;
-
-use assert_cmd::cargo::CommandCargoExt;
+mod common;
 
 fn run(args: &[&str]) -> std::process::Output {
-    let mut cmd = keyring_off(Command::cargo_bin("sidestep").expect("sidestep binary"));
+    let mut cmd = common::sidestep_std();
     cmd.args(args);
     // Block the auth resolver from accidentally finding a real token.
     cmd.env_remove("SIDESTEP_API_TOKEN");
@@ -138,10 +136,4 @@ fn search_help_mentions_search_field_concept() {
     assert!(out.status.success());
     let stdout = String::from_utf8_lossy(&out.stdout);
     assert!(stdout.contains("search field"));
-}
-
-/// The test binary must never read the developer's own keyring.
-fn keyring_off(mut c: Command) -> Command {
-    c.env("SIDESTEP_KEYRING", "off");
-    c
 }

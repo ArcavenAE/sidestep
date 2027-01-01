@@ -10,11 +10,11 @@
 //! These tests redirect audit output to a per-test tempdir via
 //! `SIDESTEP_AUDIT_DIR` so they don't pollute the user's real trail.
 
+mod common;
+
 use std::io::Write;
 use std::path::PathBuf;
-use std::process::{Command, Stdio};
-
-use assert_cmd::cargo::CommandCargoExt;
+use std::process::Stdio;
 
 fn fixture_path(name: &str) -> String {
     format!("../../examples/fixtures/{name}.jsonl")
@@ -63,7 +63,7 @@ fn read_audit_lines(dir: &PathBuf) -> Vec<serde_json::Value> {
 fn filter_emits_v2_verb_event_with_predicate_fields() {
     let dir = tempdir();
 
-    let mut cmd = keyring_off(Command::cargo_bin("sidestep").expect("sidestep"));
+    let mut cmd = common::sidestep_std();
     cmd.args(["filter", "--where", r#"severity == "critical""#]);
     cmd.env("SIDESTEP_AUDIT_DIR", &dir);
     cmd.env_remove("SIDESTEP_API_TOKEN");
@@ -125,7 +125,7 @@ fn filter_ast_shape_is_value_independent() {
         (&dir_a, r#"severity == "critical""#),
         (&dir_b, r#"severity == "high""#),
     ] {
-        let mut cmd = keyring_off(Command::cargo_bin("sidestep").expect("sidestep"));
+        let mut cmd = common::sidestep_std();
         cmd.args(["filter", "--where", predicate]);
         cmd.env("SIDESTEP_AUDIT_DIR", dir);
         cmd.stdin(Stdio::piped()).stdout(Stdio::piped());
@@ -164,7 +164,7 @@ fn filter_ast_shape_changes_when_structure_changes() {
         (&dir_a, r#"severity == "critical""#),
         (&dir_b, r#"severity in ["critical", "high"]"#),
     ] {
-        let mut cmd = keyring_off(Command::cargo_bin("sidestep").expect("sidestep"));
+        let mut cmd = common::sidestep_std();
         cmd.args(["filter", "--where", predicate]);
         cmd.env("SIDESTEP_AUDIT_DIR", dir);
         cmd.stdin(Stdio::piped()).stdout(Stdio::piped());
@@ -197,7 +197,7 @@ fn filter_ast_shape_changes_when_structure_changes() {
 fn enrich_emits_v2_verb_event_with_recipe_id() {
     let dir = tempdir();
 
-    let mut cmd = keyring_off(Command::cargo_bin("sidestep").expect("sidestep"));
+    let mut cmd = common::sidestep_std();
     cmd.args([
         "enrich",
         "--with",
@@ -235,7 +235,7 @@ fn enrich_emits_v2_verb_event_with_recipe_id() {
 #[test]
 fn audit_can_be_disabled_with_off_env() {
     let dir = tempdir();
-    let mut cmd = keyring_off(Command::cargo_bin("sidestep").expect("sidestep"));
+    let mut cmd = common::sidestep_std();
     cmd.args(["filter", "--where", r#"severity == "critical""#]);
     cmd.env("SIDESTEP_AUDIT_DIR", &dir);
     cmd.env("SIDESTEP_AUDIT", "off");
@@ -261,7 +261,7 @@ fn pipeline_filter_then_enrich_emits_two_verb_lines() {
     let dir = tempdir();
 
     // First stage: filter
-    let mut filter = keyring_off(Command::cargo_bin("sidestep").expect("sidestep"));
+    let mut filter = common::sidestep_std();
     filter.args(["filter", "--where", r#"_kind == "rule""#]);
     filter.env("SIDESTEP_AUDIT_DIR", &dir);
     filter.stdin(Stdio::piped()).stdout(Stdio::piped());
@@ -277,7 +277,7 @@ fn pipeline_filter_then_enrich_emits_two_verb_lines() {
     assert!(filter_out.status.success());
 
     // Second stage: enrich on the filtered output
-    let mut enrich = keyring_off(Command::cargo_bin("sidestep").expect("sidestep"));
+    let mut enrich = common::sidestep_std();
     enrich.args([
         "enrich",
         "--with",
@@ -311,10 +311,4 @@ fn pipeline_filter_then_enrich_emits_two_verb_lines() {
 
 fn cleanup(dir: &PathBuf) {
     let _ = std::fs::remove_dir_all(dir);
-}
-
-/// The test binary must never read the developer's own keyring.
-fn keyring_off(mut c: Command) -> Command {
-    c.env("SIDESTEP_KEYRING", "off");
-    c
 }

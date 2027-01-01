@@ -5,11 +5,12 @@
 //! the trail only and makes no API call. All trails here are hand-written
 //! synthetic spans in a per-test directory.
 
+mod common;
+
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use assert_cmd::cargo::CommandCargoExt;
 use serde_json::{Value, json};
 
 static TEMPDIR_COUNTER: AtomicU64 = AtomicU64::new(0);
@@ -111,7 +112,7 @@ fn trail() -> PathBuf {
 }
 
 fn run_in(dir: &Path, args: &[&str], audit: bool) -> std::process::Output {
-    let mut cmd = keyring_off(Command::cargo_bin("sidestep").expect("sidestep binary"));
+    let mut cmd = common::sidestep_std();
     cmd.args(["audit", "query"]).args(args);
     cmd.env_remove("SIDESTEP_API_TOKEN");
     cmd.env("SIDESTEP_AUDIT_DIR", dir);
@@ -324,7 +325,7 @@ fn cooccur_follows_group_by_when_both_are_given() {
 fn output_composes_with_the_other_stream_verbs() {
     let dir = trail();
     let first = run_in(&dir, &["--group-by", "operation.id"], false);
-    let mut cmd = keyring_off(Command::cargo_bin("sidestep").unwrap());
+    let mut cmd = common::sidestep_std();
     cmd.args(["rank", "--by", "key:asc"]);
     cmd.env("SIDESTEP_AUDIT", "off");
     cmd.stdin(Stdio::piped())
@@ -379,7 +380,7 @@ fn an_empty_window_says_so_on_stderr() {
 
 #[test]
 fn help_says_it_reads_the_trail_and_makes_no_api_call() {
-    let out = keyring_off(Command::cargo_bin("sidestep").unwrap())
+    let out = common::sidestep_std()
         .args(["audit", "query", "--help"])
         .output()
         .unwrap();
@@ -410,10 +411,4 @@ fn emits_one_verb_audit_line_after_reading() {
     assert_eq!(o["emitted_count"], 4);
     assert_eq!(o["error_count"], 0);
     assert!(own[0].get("operation").is_none());
-}
-
-/// The test binary must never read the developer's own keyring.
-fn keyring_off(mut c: Command) -> Command {
-    c.env("SIDESTEP_KEYRING", "off");
-    c
 }
