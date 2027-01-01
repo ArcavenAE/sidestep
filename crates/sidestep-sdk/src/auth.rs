@@ -113,10 +113,10 @@ fn resolve_with(
         });
     }
     Err(SidestepError::Auth(format!(
-        "no token found. Set {TOKEN_ENV}=<bearer-token>, run \
-         `sidestep auth login --token <bearer-token>` to store one in \
-         the platform keyring, or write `[auth] token = \"<value>\"` \
-         to {}.",
+        "no token found. If you signed in before, sign in again with \
+         `sidestep auth login --token <bearer-token>`, which stores it in \
+         the platform keyring. Or set {TOKEN_ENV}=<bearer-token>, or write \
+         `[auth] token = \"<value>\"` to {}.",
         config_path()
             .map(|p| p.display().to_string())
             .unwrap_or_else(|| "~/.config/sidestep/config.toml".into())
