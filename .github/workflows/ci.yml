@@ -164,3 +164,48 @@ jobs:
         run: scripts/check-org-leaks.sh --all
       - name: Test the notarize answer check
         run: scripts/test-notarize.sh
+
+  stored-login:
+    name: Stored login reads (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      # The last commit that stored logins through the keyring 4.2.0 crate.
+      OLD_SHA: 17559744adc7c011f8ac56f2be5611cecbb49371
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@46b06cea07f9e64621fdf066ba77ac6915163d43 # v2.22.3
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
+        with:
+          toolchain: stable
+      - uses: step-security/rust-cache@8871c8ba063416da7c32246932ea6ae08700453e # v2.9.2
+        with:
+          cache-on-failure: true
+      - name: Build the earlier release and this one
+        run: |
+          git fetch --depth=1 origin "$OLD_SHA"
+          git worktree add ../old "$OLD_SHA"
+          cargo build --locked -p sidestep-cli --manifest-path ../old/Cargo.toml --target-dir "$RUNNER_TEMP/old"
+          cargo build --locked -p sidestep-cli
+      - name: Read a made-up login stored by the earlier build (Linux)
+        if: runner.os == 'Linux'
+        timeout-minutes: 5
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gnome-keyring dbus-user-session
+          dbus-run-session -- bash -c '
+            printf made-up-password | gnome-keyring-daemon --unlock --components=secrets >/dev/null
+            scripts/prove-stored-login.sh "$RUNNER_TEMP/old/debug/sidestep" target/debug/sidestep'
+      - name: Read a made-up login stored by the earlier build (macOS)
+        if: runner.os == 'macOS'
+        timeout-minutes: 5
+        run: scripts/prove-stored-login.sh "$RUNNER_TEMP/old/debug/sidestep" target/debug/sidestep
